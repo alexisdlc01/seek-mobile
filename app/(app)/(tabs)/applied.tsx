@@ -139,7 +139,8 @@ function ApplicationCard({
   const share = shares.find(
     (item) => item.application === application._id || item.listing?._id === listingId,
   );
-  const place = application.queuePosition;
+  // Non-null only once the household qualifies; the landlord chooses among qualified households.
+  const qualifiedCount = application.queuePosition != null ? (application.queueSize ?? 1) : null;
   const offer = stage === "OFFERED";
   const depositOwed = holdingDeposit != null && holdingDeposit.status !== "PAID";
   const rentEach = listing?.numOfPeople
@@ -223,7 +224,7 @@ function ApplicationCard({
                   application.readiness != null ? ` (${Math.round(application.readiness)}% ready)` : ""
                 }. You join the queue once your whole household meets the criteria.`
             : canBook
-              ? `${place != null ? `#${place} of ${application.queueSize ?? place} qualified · ` : ""}Sent ${formatInstantDay(application.sentAt ?? application.createdAt)}. The first qualified household gets the offer.`
+              ? `${qualifiedCount != null ? `${qualifiedCount > 1 ? `One of ${qualifiedCount} qualified` : "Qualified"} · ` : ""}Sent ${formatInstantDay(application.sentAt ?? application.createdAt)}. The landlord chooses who gets the offer.`
               : `Sent ${formatInstantDay(application.sentAt ?? application.createdAt)}.`
         }
       />

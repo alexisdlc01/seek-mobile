@@ -318,7 +318,7 @@ export default function ApplyScreen() {
             {!isOwner
               ? "Only the person who started this application can send it. Keep your passport ready so the household qualifies."
               : waiting.length === 0
-              ? "Every passport is ready, so you join the landlord's qualified queue. The first qualified household gets the offer. There is no bidding."
+              ? "Every passport is ready, so you join the landlord's qualified queue. The landlord chooses among qualified households. There is no bidding."
               : `Sends now for ${readyCount}. ${waitingNames.join(", ")} passport${waiting.length === 1 ? "" : "s"} join${waiting.length === 1 ? "s" : ""} as soon as ${waiting.length === 1 ? "it's" : "they're"} verified, and you only join the qualified queue then. There is no bidding.`}
           </Text>
         </View>
