@@ -14,5 +14,6 @@
 | CONTRACTS | contract → /student/home / /(app)/contract | contracts → /contracts |
 | REPAIRS | repairs → /student/home / /(app)/repairs | dashboard → /dashboard |
 | APPLICATION | applications → /student/home / /(app)/(tabs)/applied | application → /application?listing=<listing>&id=<id> (or /applicants) |
+| CONVERSATION | conversation → /student/inbox / /(app)/chat/<id> | conversation → /chat?conversation=<id> |
  */
 export type NotificationTarget = { [key: string]: unknown };

@@ -48,7 +48,7 @@ export interface ApplicationDto {
   /** Every member ready and the group meets the listing criteria. */
   qualified?: boolean;
   /**
-   * Student view: place among qualified households, 1 = first in line. Null while not qualified.
+   * Student view: place among qualified households by application date (1 = applied first). Not a promise: the landlord chooses who gets the offer. Null while not qualified.
    * @nullable
    */
   queuePosition?: number | null;

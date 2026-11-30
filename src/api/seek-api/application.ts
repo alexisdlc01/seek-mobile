@@ -385,7 +385,7 @@ export const useApplicationControllerScheduleViewing = <TError = ErrorType<unkno
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Accept the next qualified household in the queue. Creates the tenancy and returns its id.
+ * @summary Accept a qualified household chosen by the landlord. Creates the tenancy and returns its id.
  */
 export const applicationControllerApproveApplication = (
     id: string,
@@ -430,7 +430,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApplicationControllerApproveApplicationMutationError = ErrorType<void>
 
     /**
- * @summary Accept the next qualified household in the queue. Creates the tenancy and returns its id.
+ * @summary Accept a qualified household chosen by the landlord. Creates the tenancy and returns its id.
  */
 export const useApplicationControllerApproveApplication = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationControllerApproveApplication>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}

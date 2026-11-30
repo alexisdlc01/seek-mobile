@@ -73,6 +73,10 @@ export interface Listing {
   viewingSlotCapacity: number;
   /** Places left per viewing slot. Returned by GET /listings/{id} and on the student's own applications. */
   viewingSlotAvailability?: ViewingSlotAvailability[];
+  /** True when the listing is let or past its availableUntil. Returned by GET /listings/{id} only. */
+  closed?: boolean;
+  /** True when the landlord entered a registration number and in-date EPC, gas and electrical safety certificates (and an HMO licence from 3 bedrooms). The documents are not inspected. Returned by GET /listings/{id} only. */
+  complianceComplete?: boolean;
   /** Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}. */
   requiredDocuments?: RequiredDocumentInfo[];
   /** Times the public listing page was opened. */

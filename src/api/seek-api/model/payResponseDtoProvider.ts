@@ -9,4 +9,5 @@ export type PayResponseDtoProvider = typeof PayResponseDtoProvider[keyof typeof 
 export const PayResponseDtoProvider = {
   stripe: 'stripe',
   simulated: 'simulated',
+  bank_transfer: 'bank_transfer',
 } as const;

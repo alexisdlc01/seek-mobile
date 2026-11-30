@@ -26,6 +26,7 @@ import type {
   LikedListingsDto,
   Listing,
   ListingSearchResultDto,
+  ListingsControllerAddressLookupParams,
   ListingsControllerGetFilteredListingsParams,
   Step2ListingDto,
   Step3ListingDto,
@@ -1053,6 +1054,93 @@ export function useListingsControllerGetLiked<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListingsControllerGetLikedQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+export const listingsControllerAddressLookup = (
+    params: ListingsControllerAddressLookupParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<void>(
+      {url: `/listings/address-lookup`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getListingsControllerAddressLookupQueryKey = (params?: ListingsControllerAddressLookupParams,) => {
+    return [
+    `/listings/address-lookup`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getListingsControllerAddressLookupQueryOptions = <TData = Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError = ErrorType<unknown>>(params: ListingsControllerAddressLookupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListingsControllerAddressLookupQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listingsControllerAddressLookup>>> = ({ signal }) => listingsControllerAddressLookup(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListingsControllerAddressLookupQueryResult = NonNullable<Awaited<ReturnType<typeof listingsControllerAddressLookup>>>
+export type ListingsControllerAddressLookupQueryError = ErrorType<unknown>
+
+
+export function useListingsControllerAddressLookup<TData = Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError = ErrorType<unknown>>(
+ params: ListingsControllerAddressLookupParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listingsControllerAddressLookup>>,
+          TError,
+          Awaited<ReturnType<typeof listingsControllerAddressLookup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListingsControllerAddressLookup<TData = Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError = ErrorType<unknown>>(
+ params: ListingsControllerAddressLookupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listingsControllerAddressLookup>>,
+          TError,
+          Awaited<ReturnType<typeof listingsControllerAddressLookup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListingsControllerAddressLookup<TData = Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError = ErrorType<unknown>>(
+ params: ListingsControllerAddressLookupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListingsControllerAddressLookup<TData = Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError = ErrorType<unknown>>(
+ params: ListingsControllerAddressLookupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listingsControllerAddressLookup>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListingsControllerAddressLookupQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

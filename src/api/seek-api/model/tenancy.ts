@@ -2,6 +2,7 @@
  * import { AxiosError, AxiosResponse } from 'axios';
  */
 import type { TenancyDepositScheme } from './tenancyDepositScheme';
+import type { TenancyBankTransfer } from './tenancyBankTransfer';
 import type { TenancyDocument } from './tenancyDocument';
 import type { TenancyStatus } from './tenancyStatus';
 
@@ -19,6 +20,23 @@ export interface Tenancy {
   endDate: string | null;
   /** Rolling (periodic) tenancy, the default under the Renters' Rights Act. */
   periodic: boolean;
+  /**
+   * End date (exclusive London day) the tenants' notice asks for. It becomes endDate once every tenant has given notice for it.
+   * @nullable
+   */
+  noticeEndDate: string | null;
+  /** Tenants who have given notice for noticeEndDate. */
+  noticeFrom: string[];
+  /**
+   * The tenant who first gave notice and chose the date.
+   * @nullable
+   */
+  noticeGivenBy: string | null;
+  /**
+   * When the notice took effect (every tenant had given it). Set together with endDate.
+   * @nullable
+   */
+  noticeGivenAt: string | null;
   /** Rent per tenant per month, in pence. */
   monthlyRent: number;
   /** Deposit per tenant, in pence. */
@@ -43,6 +61,11 @@ export interface Tenancy {
    * @maxLength 1000
    */
   bankTransferInstructions?: string;
+  /**
+   * Account to pay rent into by bank transfer. Hidden from anyone but the landlord, their team, accepted tenants and Seek staff.
+   * @nullable
+   */
+  bankTransfer?: TenancyBankTransfer;
   /**
    * When the landlord gave tenants the deposit's prescribed information.
    * @nullable
