@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "seek-app",
+    "name": "Seek",
     "slug": "seek-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -73,15 +73,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos",
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
-          "cameraRollPermission": "Allow $(PRODUCT_NAME) to access your photos"
+          "photosPermission": "Seek uses your photos so you can add a profile picture and upload documents such as your ID or proof of study.",
+          "cameraPermission": "Seek uses your camera so you can take a profile picture or photograph a document to upload.",
+          "cameraRollPermission": "Seek uses your photos so you can add a profile picture and upload documents such as your ID or proof of study."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to show local search results.",
+          "locationWhenInUsePermission": "Seek uses your location to show homes near you on the map and how far they are from where you are.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "isIosBackgroundLocationEnabled": false,
