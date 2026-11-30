@@ -12,4 +12,5 @@ export type StudentPaymentDtoProvider = typeof StudentPaymentDtoProvider[keyof t
 export const StudentPaymentDtoProvider = {
   stripe: 'stripe',
   simulated: 'simulated',
+  bank_transfer: 'bank_transfer',
 } as const;

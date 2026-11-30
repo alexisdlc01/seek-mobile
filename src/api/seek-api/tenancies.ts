@@ -26,6 +26,7 @@ import type {
   DepositReceivedDto,
   EndTenancyDto,
   ErrorDto,
+  GiveNoticeDto,
   PrescribedInfoDto,
   Tenancy,
   UpdateBankTransferInstructionsDto,
@@ -573,7 +574,7 @@ export const useTenanciesControllerEnergyAllowance = <TError = ErrorType<ErrorDt
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Set the bank-transfer payment instructions without changing deposit protection.
+ * @summary Set the bank account (accountName, sortCode, accountNumber) and/or free-text note tenants use to pay by bank transfer. Send only what changes; bankTransfer: null removes the account.
  */
 export const tenanciesControllerBankTransferInstructions = (
     id: string,
@@ -621,7 +622,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TenanciesControllerBankTransferInstructionsMutationError = ErrorType<ErrorDto>
 
     /**
- * @summary Set the bank-transfer payment instructions without changing deposit protection.
+ * @summary Set the bank account (accountName, sortCode, accountNumber) and/or free-text note tenants use to pay by bank transfer. Send only what changes; bankTransfer: null removes the account.
  */
 export const useTenanciesControllerBankTransferInstructions = <TError = ErrorType<ErrorDto>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenanciesControllerBankTransferInstructions>>, TError,{id: string;data: UpdateBankTransferInstructionsDto}, TContext>, request?: SecondParameter<typeof customInstance>}
@@ -953,6 +954,71 @@ export const useTenanciesControllerEnd = <TError = ErrorType<ErrorDto>,
       > => {
 
       const mutationOptions = getTenanciesControllerEndMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary A tenant gives notice to end a rolling tenancy. Joint tenants must each give notice for the same endDate (the first sets it, a different date is a 409). Once all have, endDate is set, later rent is cancelled and the landlord is told.
+ */
+export const tenanciesControllerNotice = (
+    id: string,
+    giveNoticeDto: GiveNoticeDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<Tenancy>(
+      {url: `/tenancies/${id}/notice`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: giveNoticeDto, signal
+    },
+      options);
+    }
+  
+
+
+export const getTenanciesControllerNoticeMutationOptions = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenanciesControllerNotice>>, TError,{id: string;data: GiveNoticeDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof tenanciesControllerNotice>>, TError,{id: string;data: GiveNoticeDto}, TContext> => {
+
+const mutationKey = ['tenanciesControllerNotice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenanciesControllerNotice>>, {id: string;data: GiveNoticeDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  tenanciesControllerNotice(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TenanciesControllerNoticeMutationResult = NonNullable<Awaited<ReturnType<typeof tenanciesControllerNotice>>>
+    export type TenanciesControllerNoticeMutationBody = GiveNoticeDto
+    export type TenanciesControllerNoticeMutationError = ErrorType<ErrorDto>
+
+    /**
+ * @summary A tenant gives notice to end a rolling tenancy. Joint tenants must each give notice for the same endDate (the first sets it, a different date is a 409). Once all have, endDate is set, later rent is cancelled and the landlord is told.
+ */
+export const useTenanciesControllerNotice = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenanciesControllerNotice>>, TError,{id: string;data: GiveNoticeDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tenanciesControllerNotice>>,
+        TError,
+        {id: string;data: GiveNoticeDto},
+        TContext
+      > => {
+
+      const mutationOptions = getTenanciesControllerNoticeMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

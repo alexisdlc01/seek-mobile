@@ -2,6 +2,7 @@
  * import { AxiosError, AxiosResponse } from 'axios';
  */
 import type { RentPlan } from './rentPlan';
+import type { RentPlanViewDtoBankTransfer } from './rentPlanViewDtoBankTransfer';
 import type { RentPlanViewDtoAllowedFrequenciesItem } from './rentPlanViewDtoAllowedFrequenciesItem';
 import type { RentPlanViewDtoMode } from './rentPlanViewDtoMode';
 import type { StudentPaymentDto } from './studentPaymentDto';
@@ -17,6 +18,11 @@ export interface RentPlanViewDto {
    * @maxLength 1000
    */
   bankTransferInstructions?: string;
+  /**
+   * Account to pay rent into by bank transfer. Use each payment's `reference`.
+   * @nullable
+   */
+  bankTransfer: RentPlanViewDtoBankTransfer;
   nation: string;
   /** England: MONTHLY only. */
   allowedFrequencies: RentPlanViewDtoAllowedFrequenciesItem[];

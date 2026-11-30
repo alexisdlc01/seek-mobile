@@ -24,9 +24,12 @@ import type {
   CheckoutResponseDto,
   ConnectOnboardResponseDto,
   ConnectStatusDto,
+  DisputePaymentDto,
   ErrorDto,
   LandlordPaymentsDto,
+  LateCaseDto,
   PayResponseDto,
+  PaymentLateStateDto,
   PaymentsControllerCheckoutParams,
   PaymentsControllerConfirmCheckoutParams,
   PaymentsControllerLandlordParams,
@@ -37,6 +40,7 @@ import type {
   ReminderScheduleDto,
   RentPlanPreviewItemDto,
   RentPlanViewDto,
+  ResolveLateDto,
   StudentPaymentDto,
   UpdateReminderScheduleDto,
   UpdateRentPlanDto
@@ -867,7 +871,7 @@ export function usePaymentsControllerConnectStatus<TData = Awaited<ReturnType<ty
 
 
 /**
- * @summary Pay with Stripe's hosted Checkout page. Returns its url; Seek's 1% fee goes to Seek, the rest to the landlord's connected account.
+ * @summary Pay with Stripe's hosted Checkout page. Returns its url; the money goes to the landlord's connected account (Seek takes no fee; Stripe's card fee is the landlord's).
  */
 export const paymentsControllerCheckout = (
     id: string,
@@ -915,7 +919,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PaymentsControllerCheckoutMutationError = ErrorType<ErrorDto>
 
     /**
- * @summary Pay with Stripe's hosted Checkout page. Returns its url; Seek's 1% fee goes to Seek, the rest to the landlord's connected account.
+ * @summary Pay with Stripe's hosted Checkout page. Returns its url; the money goes to the landlord's connected account (Seek takes no fee; Stripe's card fee is the landlord's).
  */
 export const usePaymentsControllerCheckout = <TError = ErrorType<ErrorDto>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerCheckout>>, TError,{id: string;params?: PaymentsControllerCheckoutParams}, TContext>, request?: SecondParameter<typeof customInstance>}
@@ -1089,6 +1093,352 @@ export const usePaymentsControllerRemind = <TError = ErrorType<ErrorDto>,
       > => {
 
       const mutationOptions = getPaymentsControllerRemindMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Seek staff: unpaid rent escalated after 7 days flagged late (and not resolved), or with an open dispute. Oldest due first, 200 at most.
+ */
+export const paymentsControllerLateCases = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<LateCaseDto[]>(
+      {url: `/payments/admin/late-cases`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getPaymentsControllerLateCasesQueryKey = () => {
+    return [
+    `/payments/admin/late-cases`
+    ] as const;
+    }
+
+    
+export const getPaymentsControllerLateCasesQueryOptions = <TData = Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPaymentsControllerLateCasesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof paymentsControllerLateCases>>> = ({ signal }) => paymentsControllerLateCases(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PaymentsControllerLateCasesQueryResult = NonNullable<Awaited<ReturnType<typeof paymentsControllerLateCases>>>
+export type PaymentsControllerLateCasesQueryError = ErrorType<unknown>
+
+
+export function usePaymentsControllerLateCases<TData = Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentsControllerLateCases>>,
+          TError,
+          Awaited<ReturnType<typeof paymentsControllerLateCases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePaymentsControllerLateCases<TData = Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentsControllerLateCases>>,
+          TError,
+          Awaited<ReturnType<typeof paymentsControllerLateCases>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePaymentsControllerLateCases<TData = Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Seek staff: unpaid rent escalated after 7 days flagged late (and not resolved), or with an open dispute. Oldest due first, 200 at most.
+ */
+
+export function usePaymentsControllerLateCases<TData = Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsControllerLateCases>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPaymentsControllerLateCasesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary "Rent late": Seek reminds the tenant now (push, in-app, email), then daily (push, in-app) until resolved, disputed or 14 days pass, and escalates once at day 7. Flagging twice changes nothing.
+ */
+export const paymentsControllerFlagLate = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PaymentLateStateDto>(
+      {url: `/payments/${id}/flag-late`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getPaymentsControllerFlagLateMutationOptions = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerFlagLate>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerFlagLate>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['paymentsControllerFlagLate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentsControllerFlagLate>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  paymentsControllerFlagLate(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentsControllerFlagLateMutationResult = NonNullable<Awaited<ReturnType<typeof paymentsControllerFlagLate>>>
+    
+    export type PaymentsControllerFlagLateMutationError = ErrorType<ErrorDto>
+
+    /**
+ * @summary "Rent late": Seek reminds the tenant now (push, in-app, email), then daily (push, in-app) until resolved, disputed or 14 days pass, and escalates once at day 7. Flagging twice changes nothing.
+ */
+export const usePaymentsControllerFlagLate = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerFlagLate>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentsControllerFlagLate>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getPaymentsControllerFlagLateMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary RECEIVED: the rent arrived by bank transfer; the row becomes PAID (provider bank_transfer, no fee, no Stripe call) and the tenant gets a receipt. Works on any unpaid rent, flagged or not. DISMISSED: stop the reminders of a flagged row. Both close an open dispute.
+ */
+export const paymentsControllerResolveLate = (
+    id: string,
+    resolveLateDto: ResolveLateDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PaymentLateStateDto>(
+      {url: `/payments/${id}/resolve-late`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resolveLateDto, signal
+    },
+      options);
+    }
+  
+
+
+export const getPaymentsControllerResolveLateMutationOptions = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerResolveLate>>, TError,{id: string;data: ResolveLateDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerResolveLate>>, TError,{id: string;data: ResolveLateDto}, TContext> => {
+
+const mutationKey = ['paymentsControllerResolveLate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentsControllerResolveLate>>, {id: string;data: ResolveLateDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  paymentsControllerResolveLate(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentsControllerResolveLateMutationResult = NonNullable<Awaited<ReturnType<typeof paymentsControllerResolveLate>>>
+    export type PaymentsControllerResolveLateMutationBody = ResolveLateDto
+    export type PaymentsControllerResolveLateMutationError = ErrorType<ErrorDto>
+
+    /**
+ * @summary RECEIVED: the rent arrived by bank transfer; the row becomes PAID (provider bank_transfer, no fee, no Stripe call) and the tenant gets a receipt. Works on any unpaid rent, flagged or not. DISMISSED: stop the reminders of a flagged row. Both close an open dispute.
+ */
+export const usePaymentsControllerResolveLate = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerResolveLate>>, TError,{id: string;data: ResolveLateDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentsControllerResolveLate>>,
+        TError,
+        {id: string;data: ResolveLateDto},
+        TContext
+      > => {
+
+      const mutationOptions = getPaymentsControllerResolveLateMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary "I've paid": a tenant of this tenancy disputes an unpaid rent, with optional proof (private key they uploaded). Pauses the late reminders; the landlord and Seek are told.
+ */
+export const paymentsControllerDispute = (
+    id: string,
+    disputePaymentDto: DisputePaymentDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PaymentLateStateDto>(
+      {url: `/payments/${id}/dispute`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: disputePaymentDto, signal
+    },
+      options);
+    }
+  
+
+
+export const getPaymentsControllerDisputeMutationOptions = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerDispute>>, TError,{id: string;data: DisputePaymentDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerDispute>>, TError,{id: string;data: DisputePaymentDto}, TContext> => {
+
+const mutationKey = ['paymentsControllerDispute'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentsControllerDispute>>, {id: string;data: DisputePaymentDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  paymentsControllerDispute(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentsControllerDisputeMutationResult = NonNullable<Awaited<ReturnType<typeof paymentsControllerDispute>>>
+    export type PaymentsControllerDisputeMutationBody = DisputePaymentDto
+    export type PaymentsControllerDisputeMutationError = ErrorType<ErrorDto>
+
+    /**
+ * @summary "I've paid": a tenant of this tenancy disputes an unpaid rent, with optional proof (private key they uploaded). Pauses the late reminders; the landlord and Seek are told.
+ */
+export const usePaymentsControllerDispute = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerDispute>>, TError,{id: string;data: DisputePaymentDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentsControllerDispute>>,
+        TError,
+        {id: string;data: DisputePaymentDto},
+        TContext
+      > => {
+
+      const mutationOptions = getPaymentsControllerDisputeMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary The money hasn't arrived: the open dispute becomes REJECTED, the tenant is told and late reminders resume.
+ */
+export const paymentsControllerRejectDispute = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PaymentLateStateDto>(
+      {url: `/payments/${id}/dispute/reject`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getPaymentsControllerRejectDisputeMutationOptions = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerRejectDispute>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerRejectDispute>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['paymentsControllerRejectDispute'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentsControllerRejectDispute>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  paymentsControllerRejectDispute(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentsControllerRejectDisputeMutationResult = NonNullable<Awaited<ReturnType<typeof paymentsControllerRejectDispute>>>
+    
+    export type PaymentsControllerRejectDisputeMutationError = ErrorType<ErrorDto>
+
+    /**
+ * @summary The money hasn't arrived: the open dispute becomes REJECTED, the tenant is told and late reminders resume.
+ */
+export const usePaymentsControllerRejectDispute = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsControllerRejectDispute>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentsControllerRejectDispute>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getPaymentsControllerRejectDisputeMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

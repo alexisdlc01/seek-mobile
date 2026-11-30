@@ -8,6 +8,8 @@ import type { StudentPaymentDtoProviderRef } from './studentPaymentDtoProviderRe
 import type { StudentPaymentDtoPayoutStatus } from './studentPaymentDtoPayoutStatus';
 import type { StudentPaymentDtoTransferRef } from './studentPaymentDtoTransferRef';
 import type { StudentPaymentDtoRefundRef } from './studentPaymentDtoRefundRef';
+import type { StudentPaymentDtoLateResolution } from './studentPaymentDtoLateResolution';
+import type { StudentPaymentDtoDispute } from './studentPaymentDtoDispute';
 
 export interface StudentPaymentDto {
   _id: string;
@@ -62,4 +64,25 @@ export interface StudentPaymentDto {
    * @nullable
    */
   refundRef?: StudentPaymentDtoRefundRef;
+  /**
+   * When the landlord flagged this rent as late. Seek then reminds the tenant daily (14 days at most) until resolved.
+   * @nullable
+   */
+  lateFlaggedAt?: string | null;
+  /** @nullable */
+  lateResolvedAt?: string | null;
+  /**
+   * RECEIVED: paid by bank transfer. DISMISSED: the landlord stopped the reminders.
+   * @nullable
+   */
+  lateResolution?: StudentPaymentDtoLateResolution;
+  /**
+   * When Seek escalated it (7 days flagged and unresolved).
+   * @nullable
+   */
+  lateEscalatedAt?: string | null;
+  /** @nullable */
+  dispute?: StudentPaymentDtoDispute;
+  /** Reference to put on a bank transfer for this payment. */
+  reference: string;
 }

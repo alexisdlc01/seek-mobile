@@ -1384,6 +1384,68 @@ export const useUsersControllerRevokeShare = <TError = ErrorType<ErrorDto>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
+ * @summary Share the student's documents again with a landlord they stopped, or whose window expired, for a fresh window.
+ */
+export const usersControllerReopenShare = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<DocumentShareDto>(
+      {url: `/users/me/shares/${id}/reopen`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getUsersControllerReopenShareMutationOptions = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerReopenShare>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof usersControllerReopenShare>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['usersControllerReopenShare'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerReopenShare>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  usersControllerReopenShare(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersControllerReopenShareMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerReopenShare>>>
+    
+    export type UsersControllerReopenShareMutationError = ErrorType<ErrorDto>
+
+    /**
+ * @summary Share the student's documents again with a landlord they stopped, or whose window expired, for a fresh window.
+ */
+export const useUsersControllerReopenShare = <TError = ErrorType<ErrorDto>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerReopenShare>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersControllerReopenShare>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getUsersControllerReopenShareMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
  * @summary Seek Passport uploads not yet marked as provided, oldest first (Seek staff, monitoring only).
  */
 export const usersControllerListPendingDocuments = (
