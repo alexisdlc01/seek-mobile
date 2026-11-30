@@ -208,7 +208,7 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
             }
           />
           <Text style={[styles.footerNote, { color: colors.mutedText }]}>
-            Seek never charges you a fee. Change your plan any time.
+            No fees for students. Change your plan any time.
           </Text>
         </View>
       }
