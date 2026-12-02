@@ -20,7 +20,7 @@ export default function PrivacyPolicyScreen() {
       <VStack space="lg" className="pb-8">
         <VStack space="xs">
           <Heading className="text-3xl font-bold text-slate-900">Privacy Policy</Heading>
-          <Text className="text-slate-500 italic">Last updated: 17 November 2026</Text>
+          <Text className="text-slate-500 italic">Last updated: 2 December 2026</Text>
           <Text className="text-slate-700 font-medium">Seek IT Ltd, incorporated in Scotland, United Kingdom</Text>
         </VStack>
 
@@ -29,7 +29,7 @@ export default function PrivacyPolicyScreen() {
         <VStack space="md">
           <Heading size="md" className="font-bold text-slate-900">Introduction</Heading>
           <Text className="text-slate-700 leading-6">
-            Seek IT Ltd (“Seek”, “we”, “us” or “our”) is responsible for the personal information used by the Seek website and mobile app. This policy explains what we collect, why we use it, who helps us process it, how long we keep it and your rights.
+            Seek IT Ltd (“Seek”, “we”, “us” or “our”) is responsible for the personal information used by the Seek website and mobile app. This policy explains what we collect, why we use it, who helps us process it, how long we keep it and your rights. Seek IT Ltd is registered with the UK Information Commissioner’s Office (ICO) as a data controller under registration number ZC316723.
           </Text>
         </VStack>
 
