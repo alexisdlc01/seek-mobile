@@ -362,6 +362,12 @@ export default function DetailsScreen() {
                   <Text className="text-base leading-6 text-neutral-600">
                     {formatAddress(data)}
                   </Text>
+                  {/* s.92B Antisocial Behaviour etc. (Scotland) Act 2004: Scottish adverts show the landlord registration number. */}
+                  {data.nation === "SCOTLAND" && data.registrationNumber ? (
+                    <Text className="text-sm text-neutral-600">
+                      Landlord registration: {data.registrationNumber}
+                    </Text>
+                  ) : null}
                   {complianceComplete ? (
                     <Box
                       accessible
