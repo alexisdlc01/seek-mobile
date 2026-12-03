@@ -367,6 +367,8 @@ export default function DetailsScreen() {
                     <Text className="text-sm text-neutral-600">
                       Landlord registration: {data.landlordRegistration}
                     </Text>
+                  ) : data.nation === "SCOTLAND" && data.landlordRegistrationPending ? (
+                    <Text className="text-sm text-neutral-600">Landlord registration pending</Text>
                   ) : null}
                   {complianceComplete ? (
                     <Box

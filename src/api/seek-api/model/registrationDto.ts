@@ -9,6 +9,8 @@ export interface RegistrationDto {
   number: string;
   /** Always false: Seek does not check numbers against the registers. Use status. */
   verified: boolean;
-  /** Format check only: DECLARED or INVALID_FORMAT. */
+  /** Scottish landlord registration only: application made, not yet decided; number holds the application reference. */
+  pending: boolean;
+  /** DECLARED, INVALID_FORMAT or PENDING (Scottish landlord registration applied for, not yet decided). */
   status: RegistrationDtoStatus;
 }

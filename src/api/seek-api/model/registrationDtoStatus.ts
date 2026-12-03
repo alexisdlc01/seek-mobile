@@ -3,7 +3,7 @@
  */
 
 /**
- * Format check only: DECLARED or INVALID_FORMAT.
+ * Format check only: DECLARED, INVALID_FORMAT or PENDING (Scottish landlord registration applied for, not yet decided).
  */
 export type RegistrationDtoStatus = typeof RegistrationDtoStatus[keyof typeof RegistrationDtoStatus];
 
@@ -12,4 +12,5 @@ export type RegistrationDtoStatus = typeof RegistrationDtoStatus[keyof typeof Re
 export const RegistrationDtoStatus = {
   DECLARED: 'DECLARED',
   INVALID_FORMAT: 'INVALID_FORMAT',
+  PENDING: 'PENDING',
 } as const;
