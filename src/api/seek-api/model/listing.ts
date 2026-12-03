@@ -79,6 +79,8 @@ export interface Listing {
   complianceComplete?: boolean;
   /** Scottish listings only (s.92B Antisocial Behaviour etc. (Scotland) Act 2004): the owner's Landlord Registration Scotland number from their profile, when its format is valid. Returned by GET /listings/{id} only. */
   landlordRegistration?: string;
+  /** Scottish listings only: true when the owner has applied for Landlord Registration Scotland and the application is not yet decided (advert shows "landlord registration pending"). Returned by GET /listings/{id} only. */
+  landlordRegistrationPending?: boolean;
   /** Documents a student must have uploaded to apply, from the requirements and criteria (no guarantor when the criterion is NONE). Returned by GET /listings/{id}. */
   requiredDocuments?: RequiredDocumentInfo[];
   /** Times the public listing page was opened. */
