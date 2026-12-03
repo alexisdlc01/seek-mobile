@@ -1,4 +1,5 @@
 import { AuthRequiredScreen } from "@/components/custom/auth-required";
+import { EMAIL_CONNECTORS_ENABLED } from "@/constants/design";
 import { ErrorState, LoadingState } from "@/components/seek/states";
 import {
   Avatar,
@@ -568,14 +569,18 @@ function Profile() {
       </View>
 
       <Card style={styles.list}>
-        <ListRow
-          icon={<MailIcon color={colors.accent} size={20} />}
-          title={connected.length > 0 ? "Email connected" : "Connect your email"}
-          subtitle={connected.length > 0 ? connected.map((c) => c.emailAddress).join(", ") : "Bring housing emails into Seek"}
-          chevron
-          onPress={() => router.push("/(app)/connected-email")}
-        />
-        <Divider />
+        {EMAIL_CONNECTORS_ENABLED || connected.length > 0 ? (
+          <>
+            <ListRow
+              icon={<MailIcon color={colors.accent} size={20} />}
+              title={connected.length > 0 ? "Email connected" : "Connect your email"}
+              subtitle={connected.length > 0 ? connected.map((c) => c.emailAddress).join(", ") : "Bring housing emails into Seek"}
+              chevron
+              onPress={() => router.push("/(app)/connected-email")}
+            />
+            <Divider />
+          </>
+        ) : null}
         <ListRow
           icon={<BookmarkIcon color={colors.accent} size={20} />}
           title="Saved listings"

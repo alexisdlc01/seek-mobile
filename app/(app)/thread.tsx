@@ -1,4 +1,5 @@
 import { AuthRequiredScreen } from "@/components/custom/auth-required";
+import { EMAIL_CONNECTORS_ENABLED } from "@/constants/design";
 import { AdviceCard } from "@/components/seek/advice-card";
 import { ErrorState, LoadingState } from "@/components/seek/states";
 import {
@@ -309,7 +310,7 @@ function Thread() {
                 This month&apos;s rent: {data.rent.paid} of {data.rent.total} tenants paid
               </Text>
             ) : null}
-            {data.kind === "email" ? (
+            {data.kind === "email" && (EMAIL_CONNECTORS_ENABLED || connected.length > 0) ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push("/(app)/connected-email")}

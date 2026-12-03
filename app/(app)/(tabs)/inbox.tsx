@@ -1,4 +1,5 @@
 import { AuthRequiredScreen } from "@/components/custom/auth-required";
+import { EMAIL_CONNECTORS_ENABLED } from "@/constants/design";
 import { EmptyState, ErrorState, LoadingState } from "@/components/seek/states";
 import { Avatar, Card, Divider, SeekScreen } from "@/components/seek/ui";
 import { useSeekTheme } from "@/hooks/use-seek-theme";
@@ -59,22 +60,24 @@ function Inbox() {
 
   return (
     <SeekScreen title="Inbox" subtitle="Landlords, agents and housing contacts">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Manage connected email"
-        onPress={() => router.push("/(app)/connected-email")}
-        style={[styles.banner, { backgroundColor: colors.tint }]}
-      >
-        <MailIcon color={colors.onTint} size={18} />
-        <Text style={[styles.bannerText, { color: colors.onTint }]}>
-          {connected.length > 0
-            ? `${connected.map((c) => c.label).join(" and ")} connected. Housing emails appear here.`
-            : "Connect your email to see housing emails here."}
-        </Text>
-        <Text style={[styles.bannerAction, { color: colors.onTint }]}>
-          {connected.length > 0 ? "Manage" : "Connect"}
-        </Text>
-      </Pressable>
+      {EMAIL_CONNECTORS_ENABLED || connected.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Manage connected email"
+          onPress={() => router.push("/(app)/connected-email")}
+          style={[styles.banner, { backgroundColor: colors.tint }]}
+        >
+          <MailIcon color={colors.onTint} size={18} />
+          <Text style={[styles.bannerText, { color: colors.onTint }]}>
+            {connected.length > 0
+              ? `${connected.map((c) => c.label).join(" and ")} connected. Housing emails appear here.`
+              : "Connect your email to see housing emails here."}
+          </Text>
+          <Text style={[styles.bannerAction, { color: colors.onTint }]}>
+            {connected.length > 0 ? "Manage" : "Connect"}
+          </Text>
+        </Pressable>
+      ) : null}
 
       <View style={styles.filters}>
         {FILTERS.map((item, index) => {

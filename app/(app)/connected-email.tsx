@@ -1,4 +1,5 @@
 import { AuthRequiredScreen } from "@/components/custom/auth-required";
+import { EMAIL_CONNECTORS_ENABLED } from "@/constants/design";
 import { ErrorState, LoadingState } from "@/components/seek/states";
 import {
   Badge,
@@ -41,6 +42,10 @@ import { Alert, Platform, StyleSheet, Switch, Text, TextInput, View } from "reac
 
 // The backend sends mobile OAuth back to this address (MOBILE_CONNECTORS_REDIRECT_URL).
 const RETURN_URL = "seekapp://connectors";
+
+/** Gmail/Outlook need the OAuth consent flow, which is off until Google verifies the app. */
+const isComingSoon = (provider: string) =>
+  !EMAIL_CONNECTORS_ENABLED && (provider === "GMAIL" || provider === "OUTLOOK");
 
 export default function ConnectedEmailScreen() {
   return (
@@ -125,6 +130,7 @@ function ConnectedEmail() {
     setNotice({ text: errorMessage(error, fallback), error: true });
 
   const connect = async (provider: ProviderAvailabilityDto) => {
+    if (isComingSoon(provider.provider)) return;
     setNotice(null);
     setBusy(provider.provider);
     try {
@@ -292,13 +298,15 @@ function ConnectedEmail() {
                         ? connection.status === "ERROR"
                           ? (connection.lastError ?? "Reconnect to keep syncing")
                           : describe(connection)
-                        : provider.available
+                        : provider.available || isComingSoon(provider.provider)
                           ? undefined
                           : provider.reason
                     }
                     right={
                       connection ? (
-                        connection.status === "ERROR" && provider.provider !== "DEMO" ? (
+                        connection.status === "ERROR" &&
+                        provider.provider !== "DEMO" &&
+                        !isComingSoon(provider.provider) ? (
                           <SeekButton
                             label={busy === provider.provider ? "Connecting…" : "Reconnect"}
                             variant="tint"
@@ -312,6 +320,8 @@ function ConnectedEmail() {
                             tone={connection.status === "ERROR" ? "warning" : "success"}
                           />
                         )
+                      ) : isComingSoon(provider.provider) ? (
+                        <Badge label="Coming soon" />
                       ) : (
                         <SeekButton
                           label={busy === provider.provider ? "Connecting…" : "Connect"}
