@@ -20,8 +20,8 @@ export default function PrivacyPolicyScreen() {
       <VStack space="lg" className="pb-8">
         <VStack space="xs">
           <Heading className="text-3xl font-bold text-slate-900">Privacy Policy</Heading>
-          <Text className="text-slate-500 italic">Last updated: 2 December 2026</Text>
-          <Text className="text-slate-700 font-medium">Seek IT Ltd, incorporated in Scotland, United Kingdom</Text>
+          <Text className="text-slate-500 italic">Last updated: 3 December 2026</Text>
+          <Text className="text-slate-700 font-medium">Seek IT Ltd (company number SC846673), incorporated in Scotland, United Kingdom</Text>
         </VStack>
 
         <Divider className="my-2" />
@@ -125,6 +125,7 @@ export default function PrivacyPolicyScreen() {
           <Heading size="md" className="font-bold text-slate-900">Contact us</Heading>
           <Box className="rounded-2xl border border-primary-500 bg-transparent p-4">
             <Text className="font-bold text-slate-800">Seek IT Ltd</Text>
+            <Text className="text-slate-700">Company number: SC846673 (registered in Scotland)</Text>
             <Text className="text-slate-700">Email: privacy@seekapp.uk</Text>
             <Text className="text-slate-700">Registered office: 11 Crail’s Lane, KY16 9NR, Scotland, United Kingdom</Text>
           </Box>

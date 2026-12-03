@@ -1,4 +1,5 @@
 import { Card, SeekButton } from "@/components/seek/ui";
+import { EMAIL_CONNECTORS_ENABLED } from "@/constants/design";
 import { useSeekTheme } from "@/hooks/use-seek-theme";
 import { aiControllerAdvice } from "@/src/api/seek-api/ai";
 import type { AdviceRequestDtoTopic } from "@/src/api/seek-api/model";
@@ -34,6 +35,8 @@ export function resolveAdviceLink(link: string): AdviceTarget | null {
   if (/^https?:\/\//i.test(link)) return { kind: "web", url: link };
   const path = link.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   const href = ROUTE_FOR_PATH[path];
+  // No nudge towards connecting a mailbox while the connectors are off.
+  if (!EMAIL_CONNECTORS_ENABLED && href === "/(app)/connected-email") return null;
   return href ? { kind: "route", href } : null;
 }
 

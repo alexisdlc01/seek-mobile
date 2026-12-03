@@ -15,10 +15,10 @@ export default function TermsOfServiceScreen() {
               Terms & Conditions
             </Heading>
             <Text className="text-slate-500 italic">
-              Effective Date: October 6, 2025
+              Effective Date: December 3, 2026
             </Text>
             <Text className="text-slate-700 font-medium">
-              Seek IT Ltd, incorporated in Scotland, United Kingdom
+              Seek IT Ltd (company number SC846673), incorporated in Scotland, United Kingdom
             </Text>
           </VStack>
 
@@ -30,7 +30,7 @@ export default function TermsOfServiceScreen() {
               Introduction & Acceptance
             </Heading>
             <Text className="text-slate-700 leading-6">
-              These Terms & Conditions (“Terms”) govern your use of the Seek mobile application and website (the “Platform”). By creating an account or using Seek, you agree to be bound by these Terms. Seek IT Ltd (“Seek,” “we,” “us,” “our”) provides a platform to help students discover and connect with private housing options. Seek does not process rental payments, manage contracts, or act as a landlord or tenant. These Terms apply to all users of the Platform, including students, landlords, and agents. If you do not agree with these Terms, you must not use Seek.
+              These Terms & Conditions (“Terms”) govern your use of the Seek mobile application and website (the “Platform”). By creating an account or using Seek, you agree to be bound by these Terms. Seek IT Ltd (“Seek,” “we,” “us,” “our”) provides a platform to help students discover and connect with private housing options. Seek is not a party to any tenancy agreement and does not act as a landlord, letting agent or tenant. Seek provides tools to prepare and sign tenancy documents; card payments made through Seek are processed by Stripe and paid directly to the landlord’s or letting agent’s own Stripe account, and Seek does not hold tenants’ money. These Terms apply to all users of the Platform, including students, landlords, and agents. If you do not agree with these Terms, you must not use Seek.
             </Text>
           </VStack>
 
@@ -66,6 +66,17 @@ export default function TermsOfServiceScreen() {
               <Text className="text-slate-700">• Landlords and letting agents may publish listings on Seek free of charge.</Text>
               <Text className="text-slate-700">• All listing information (rent, features, availability, photos) must be accurate and not misleading.</Text>
               <Text className="text-slate-700">• Content that is discriminatory, offensive, unlawful, or otherwise inappropriate is strictly prohibited.</Text>
+            </VStack>
+          </VStack>
+
+          <VStack space="md">
+            <Heading size="md" className="font-bold text-slate-900">
+              Fees & Payments
+            </Heading>
+            <VStack space="sm" className="pl-2">
+              <Text className="text-slate-700">• Seek charges no fee to landlords, letting agents or students.</Text>
+              <Text className="text-slate-700">• When rent, deposits or holding deposits are paid by card through Seek, the payment goes directly to the landlord’s or agent’s own Stripe account. The card processing fees charged by Stripe are paid by the landlord or agent and are deducted by Stripe from the payment.</Text>
+              <Text className="text-slate-700">• Bank transfers made outside Seek carry no Seek fee.</Text>
             </VStack>
           </VStack>
 
