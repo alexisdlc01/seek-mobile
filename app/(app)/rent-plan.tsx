@@ -58,7 +58,7 @@ const PLAN_COPY: Record<RentPlanFrequency, { title: string; months: number; unit
   SIX_MONTHS: { title: "Half-year", months: 6, unit: "every 6 months" },
   YEARLY: { title: "Full year", months: 12, unit: "once a year" },
 };
-const PLAN_ORDER: RentPlanFrequency[] = ["MONTHLY", "SIX_MONTHS"];
+const PLAN_ORDER: RentPlanFrequency[] = ["MONTHLY", "SIX_MONTHS", "YEARLY"];
 
 export default function RentPlanScreen() {
   return (
@@ -112,6 +112,7 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
   const planQuery = usePaymentsControllerGetPlan(tenancyId, { query: { retry: 1 } });
   const paymentsQuery = usePaymentsControllerMine({ tenancy: tenancyId }, { query: { retry: 1 } });
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [consent, setConsent] = useState(false);
   // Only the frequency changes the schedule; the server works it out the way saving would.
   const previewFrequency = draft && draft.frequency !== planQuery.data?.plan.frequency ? draft.frequency : null;
   const previewQuery = usePaymentsControllerPreviewPlan(
@@ -126,6 +127,7 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
     mutation: {
       onSuccess: () => {
         setDraft(null);
+        setConsent(false);
         setMessage({ tone: "success", text: "Rent plan saved." });
         refresh();
       },
@@ -181,9 +183,14 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
   const dirty = JSON.stringify(current) !== JSON.stringify(saved);
   const change = (patch: Partial<Draft>) => {
     setMessage(null);
+    if (patch.frequency && patch.frequency !== current.frequency) setConsent(false);
     setDraft({ ...current, ...patch });
   };
-  const restricted = plan.allowedFrequencies.length < PLAN_ORDER.length;
+  // Monthly only: either the law or the landlord offers nothing else.
+  const restricted = plan.allowedFrequencies.length === 1;
+  // Switching to a plan paid ahead needs the tenant's explicit consent, recorded by the backend.
+  const needsConsent = current.frequency !== "MONTHLY" && current.frequency !== saved.frequency;
+  const canSave = dirty && !updatePlan.isPending && (!needsConsent || consent);
 
   const payments = paymentsQuery.data ?? [];
   const next = nextPayment(payments);
@@ -225,10 +232,10 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
                   ? `Confirm ${PLAN_COPY[current.frequency].title.toLowerCase()} plan${current.autopay ? " with autopay" : ""}`
                   : "Plan up to date"
             }
-            variant={dirty ? "primary" : "secondary"}
+            variant={canSave ? "primary" : "secondary"}
             onPress={
-              dirty && !updatePlan.isPending
-                ? () => updatePlan.mutate({ tenancyId, data: { ...current, frequency: current.frequency as UpdateRentPlanDtoFrequency } })
+              canSave
+                ? () => updatePlan.mutate({ tenancyId, data: { ...current, frequency: current.frequency as UpdateRentPlanDtoFrequency, ...(needsConsent ? { consent: true } : {}) } })
                 : undefined
             }
           />
@@ -294,6 +301,19 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
             </Pressable>
           );
         })}
+        {needsConsent ? (
+          <Card style={styles.settings}>
+            <View style={styles.settingRow}>
+              <Text style={[styles.flex, styles.planUnit, { color: colors.text }]}>{plan.consentText}</Text>
+              <Switch
+                accessibilityLabel="I agree that paying ahead is my own choice"
+                value={consent}
+                onValueChange={setConsent}
+                trackColor={{ true: colors.accent, false: colors.lineStrong }}
+              />
+            </View>
+          </Card>
+        ) : null}
       </View>
 
       <View style={styles.section}>
