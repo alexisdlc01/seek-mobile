@@ -46,7 +46,7 @@ export default function PrivacyPolicyScreen() {
         <VStack space="md">
           <Heading size="md" className="font-bold text-slate-900">Connected mailboxes</Heading>
           <Text className="text-slate-700 leading-6">
-            If you connect Gmail, Microsoft or another mailbox through IMAP, Seek first checks message headers and reads only messages identified as housing-related. We use those messages to show housing conversations and file relevant tenancy documents or bills.
+            If you connect Gmail, Microsoft or another mailbox through IMAP, Seek first checks message headers and reads only messages identified as housing-related. We use those messages to show housing conversations and file relevant tenancy documents or bills. If suggested replies are on (you can turn them off in connector settings), the subject and text of the latest housing email in a conversation are sent to our AI provider to draft a reply for you.
           </Text>
           <Text className="text-slate-700 leading-6">
             Imported housing messages and mailbox credentials are encrypted at rest. Disconnecting a mailbox deletes its imported messages and immediately deletes or revokes its access token or IMAP credential. We do not use mailbox data for advertising or to train general-purpose AI models.
@@ -73,6 +73,7 @@ export default function PrivacyPolicyScreen() {
             <Bullet>Stripe for card payments, deposits and landlord payouts. Stripe may act independently for identity checks and fraud prevention.</Bullet>
             <Bullet>Google Gmail API, Microsoft and relevant IMAP mailbox providers for mailbox connections.</Bullet>
             <Bullet>Google Firebase for app notifications and, where enabled, analytics and crash reporting.</Bullet>
+            <Bullet>Google (Gemini API) and Anthropic (Claude API) to provide AI features such as home search, advice and suggested replies. They process the text needed for each request and do not use it to train their general models.</Bullet>
             <Bullet>Render for application hosting, AWS S3 for private file storage, and our email provider for service emails.</Bullet>
             <Bullet>Students, household members, landlords or agents where sharing is necessary for an application or tenancy.</Bullet>
             <Bullet>Deposit schemes, regulators, courts or authorities where required by the service or law.</Bullet>
