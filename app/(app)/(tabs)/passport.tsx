@@ -61,7 +61,7 @@ type BadgeTone = "success" | "warning" | "danger" | "neutral";
 
 // Items that ask for a share code and its expiry, or an optional Valid-to date, before the file.
 const SHARE_CODE_TYPE = "RIGHT_TO_RENT";
-const EXPIRING_TYPES: string[] = ["PASSPORT", "VISA"];
+const EXPIRING_TYPES: string[] = ["PASSPORT"];
 
 function sectionIcon(key: string, color: string): ReactElement {
   switch (key) {
@@ -163,6 +163,9 @@ function itemDetail(item: PassportItemDto): string | undefined {
   }
   if (item.status === "PENDING") return "Waiting for verification";
   if (item.status === "REJECTED") return item.reason ?? "Upload a clearer copy";
+  if (item.status === "MISSING" && item.type === SHARE_CODE_TYPE) return "Optional · only for homes in England";
+  // Proof of funds stops being required once a guarantor is added (the server sets required).
+  if (item.status === "MISSING" && item.type === "PROOF_OF_FUNDS" && item.required) return "Required to apply, unless you add a guarantor";
   if (item.status === "MISSING") return item.required ? "Required to apply" : "Optional";
   return undefined;
 }
@@ -258,7 +261,7 @@ function Profile() {
             autoCapitalize="characters"
             autoCorrect={false}
             error={shareCode.trim() && !code ? "A share code is 9 letters or numbers." : undefined}
-            helperText="From GOV.UK. Then choose the PDF or screenshot of it."
+            helperText="Only for homes in England. International students: get your share code from your UKVI account (eVisa) at gov.uk/prove-right-to-rent. Not needed if you're British or Irish. Then choose the PDF or screenshot of it."
           />
           <ProfileTextField
             label="Expires on"
