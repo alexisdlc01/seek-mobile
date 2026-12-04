@@ -12,4 +12,6 @@ export interface UpdateRentPlanDto {
    * @maximum 14
    */
   remindDaysBefore?: number;
+  /** Required (true) when switching to YEARLY; recorded when sent for SIX_MONTHS: the tenant agrees to consentText. */
+  consent?: boolean;
 }

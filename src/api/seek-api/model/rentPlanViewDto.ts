@@ -31,6 +31,8 @@ export interface RentPlanViewDto {
    * @nullable
    */
   restrictionReason: string | null;
+  /** Text the tenant must agree to (send consent: true) before switching to a plan paid ahead. */
+  consentText: string;
   mode: RentPlanViewDtoMode;
   /** True once a card is saved for autopay (Stripe charges it off-session). */
   autopayCardSaved: boolean;
