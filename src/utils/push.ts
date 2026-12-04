@@ -49,17 +49,28 @@ export async function registerForPush(): Promise<void> {
   }
 }
 
-/** Best effort: call BEFORE the auth token is cleared. */
+/** Best effort: call BEFORE the auth token is cleared. Bounded to 3 s so logout never hangs. */
 export async function unregisterFromPush(): Promise<void> {
   if (Platform.OS === "web") return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const work = (async () => {
+    try {
+      const token =
+        registeredToken ??
+        (await Notifications.getExpoPushTokenAsync({ projectId: projectId() })).data;
+      registeredToken = undefined;
+      await notificationsControllerRemovePushToken({ token });
+    } catch (error) {
+      console.warn("[push] unregister failed", error);
+    }
+  })();
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, 3000);
+  });
   try {
-    const token =
-      registeredToken ??
-      (await Notifications.getExpoPushTokenAsync({ projectId: projectId() })).data;
-    registeredToken = undefined;
-    await notificationsControllerRemovePushToken({ token });
-  } catch (error) {
-    console.warn("[push] unregister failed", error);
+    await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
