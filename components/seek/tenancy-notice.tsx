@@ -14,6 +14,9 @@ type NoticeView = TenancyView & {
   noticeEndDate?: string | null;
   noticeFrom?: unknown[];
   noticeGivenAt?: string | null;
+  endProposedDate?: string | null;
+  endAcceptedBy?: { tenant: unknown; at: string }[];
+  endAgreedAt?: string | null;
 };
 
 const HELP =
@@ -46,7 +49,39 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
     },
   });
 
+  const decline = useMutation({
+    mutationFn: () => customInstance<unknown>({ url: `/tenancies/${tenancy._id}/end/decline`, method: "POST" }),
+    onSuccess: () => invalidateHomeQueries(queryClient),
+  });
+
   if (tenancy.status !== "ACTIVE") return null;
+
+  const accepted = (view.endAcceptedBy ?? []).map(a => idOf(a.tenant));
+  const busy = give.isPending || decline.isPending;
+  // The landlord's proposed end: it only ends the tenancy once every tenant accepts (notice for exactly that date).
+  const proposal =
+    view.endProposedDate && !view.endAgreedAt ? (
+      <View style={styles.proposal}>
+        <Text style={[styles.text, styles.strong, { color: colors.text }]}>
+          Your landlord proposes to end your tenancy on {formatInstantDate(view.endProposedDate)}
+        </Text>
+        <Text style={[styles.help, { color: colors.mutedText }]}>
+          If everyone in your household accepts, the tenancy ends for all of you at midnight at the start of that day, and rent after it is
+          cancelled. Nothing changes unless you all accept. {accepted.length} of {tenancy.tenants.length} accepted.
+        </Text>
+        {user && accepted.includes(user._id) ? (
+          <Text style={[styles.help, { color: colors.mutedText }]}>You accepted. Waiting for your housemates.</Text>
+        ) : (
+          <View style={styles.row}>
+            <SeekButton label="Accept" disabled={busy} onPress={() => give.mutate(londonYmd(view.endProposedDate as string))} />
+            <SeekButton label="Decline" variant="secondary" disabled={busy} onPress={() => decline.mutate()} />
+          </View>
+        )}
+        {decline.isError ? (
+          <Text style={{ color: colors.danger, fontSize: 13 }}>{errorMessage(decline.error, "We couldn't send your answer. Please try again.")}</Text>
+        ) : null}
+      </View>
+    ) : null;
 
   const given = (view.noticeFrom ?? []).map(idOf);
   const mine = !!user && given.includes(user._id);
@@ -110,6 +145,7 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
     <View style={styles.section}>
       <SectionTitle>Moving out</SectionTitle>
       <Card style={styles.card}>
+        {proposal}
         {body}
         {give.isError ? (
           <Text style={{ color: colors.danger, fontSize: 13 }}>
@@ -127,5 +163,7 @@ const styles = StyleSheet.create({
   text: { fontSize: 14, lineHeight: 20 },
   help: { fontSize: 12.5, lineHeight: 18 },
   row: { flexDirection: "row", gap: 8 },
+  strong: { fontWeight: "600" },
+  proposal: { gap: 8 },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
 });
