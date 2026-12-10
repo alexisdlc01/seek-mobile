@@ -112,7 +112,7 @@ export default function ChatDetails() {
             )}
           </Box>
 
-          {isOwner ? (
+          {isOwner && application?.stage !== "REJECTED" && application?.stage !== "WITHDRAWN" ? (
           <Box className="flex-row">
             <Button
               variant="link"
