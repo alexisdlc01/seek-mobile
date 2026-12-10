@@ -36,7 +36,7 @@ const SUGGESTIONS = [
   "Room under £600 near the university",
 ];
 // The API reads the last few turns; older ones add cost without helping.
-const HISTORY_LIMIT = 10;
+const HISTORY_LIMIT = 20;
 const CARDS_SHOWN = 3;
 const RELAXED_LABELS: Record<string, string> = { billsIncluded: "bills included", minBedrooms: "the bedroom count" };
 
