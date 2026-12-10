@@ -23,7 +23,6 @@ import {
 import { useAuth } from "@/src/store/auth-store";
 import { AuthGaurd } from "@/components/custom/auth-gaurd";
 import { usersControllerSetProfilePic } from "@/src/api/seek-api/users";
-import { afterAuthHref, useAuthRedirect } from "@/src/store/auth-redirect-store";
 
 export default function ProfilePhoto() {
   const { setProgress } = useProgress();
@@ -32,7 +31,6 @@ export default function ProfilePhoto() {
   }, [setProgress]);
 
   const userId = useSignupState((state) => state.data.userId);
-  const clearSignupState = useSignupState((state) => state.clear);
   const accessToken = useAuth((state) => state.accessToken);
   const toast = useToast();
   const { pickImage, image } = useProfilePicture();
@@ -119,9 +117,9 @@ export default function ProfilePhoto() {
           </Avatar>
         </Pressable>
 
-        <Link href={afterAuthHref(useAuthRedirect.getState().pendingHref)} onPress={clearSignupState}>
+        <Link href="/(auth)/signup/looking-for">
           <LinkText size="lg" className="text-secondary-700">
-            Done for now
+            Continue
           </LinkText>
         </Link>
         <Actionsheet isOpen={show} onClose={() => setShow(false)} useRNModal>

@@ -3,6 +3,7 @@
  */
 import type { RegistrationInputDto } from './registrationInputDto';
 import type { NotificationPrefsInputDto } from './notificationPrefsInputDto';
+import type { SearchCriteriaInputDto } from './searchCriteriaInputDto';
 
 export interface UpdateUserProfileDto {
   name?: string;
@@ -19,4 +20,5 @@ export interface UpdateUserProfileDto {
   /** Replaces the landlord's registrations. Verification is kept for unchanged numbers. */
   registrations?: RegistrationInputDto[];
   notificationPrefs?: NotificationPrefsInputDto;
+  searchCriteria?: SearchCriteriaInputDto;
 }
