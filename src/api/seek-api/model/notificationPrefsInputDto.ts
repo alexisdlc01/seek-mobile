@@ -14,4 +14,5 @@ export interface NotificationPrefsInputDto {
   complianceDue?: boolean;
   weeklySummary?: boolean;
   emailNotifications?: boolean;
+  newListingAlerts?: boolean;
 }
