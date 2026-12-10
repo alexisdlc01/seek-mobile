@@ -28,7 +28,7 @@ import {
 import { useListingsControllerGetById } from "@/src/api/seek-api/listings";
 import type { ApplicationDto, PassportDto, Step4ItemDto } from "@/src/api/seek-api/model";
 import { getUsersControllerListSharesQueryKey, useUsersControllerGetPassport } from "@/src/api/seek-api/users";
-import { createApplicationInvite } from "@/src/utils/application-invite";
+import { CLOSED_STAGES, createApplicationInvite } from "@/src/utils/application-invite";
 import { formatDate, formatInstantDate, initialsOf } from "@/src/utils/seek-format";
 import { errorMessage, idOf } from "@/src/utils/tenancy-view";
 import { useQueryClient } from "@tanstack/react-query";
@@ -60,7 +60,9 @@ export default function ApplyScreen() {
   // The draft is only created when the student invites someone or sends, so
   // opening this screen never leaves anything behind.
   const [created, setCreated] = useState<ApplicationDto | undefined>();
-  const existing = mine.data?.find((application) => idOf(application.listing) === listingId);
+  const existing = mine.data?.find(
+    (application) => idOf(application.listing) === listingId && !CLOSED_STAGES.includes(application.stage),
+  );
   // The refetched row carries members and criteria; the create response does not.
   const application = existing ?? created;
   // Only the owner may send (the API answers 403 to joined housemates).
