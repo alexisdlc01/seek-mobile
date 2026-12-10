@@ -2,7 +2,11 @@ import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Alert, AppState, Linking } from "react-native";
 import { VStack } from "@/components/ui/vstack/index";
-import { ProfileScreen } from "@/components/custom/profile-screen";
+import {
+  ProfileActionRow,
+  ProfileScreen,
+} from "@/components/custom/profile-screen";
+import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useState } from "react";
@@ -64,6 +68,7 @@ export default function PermissionsScreen() {
     useState<PermissionKey | null>(null);
   const [loadError, setLoadError] = useState(false);
   const toast = useToast();
+  const router = useRouter();
   const { data: user } = useAuthControllerCurrentUser();
   const { mutate: updateProfile } = useUsersControllerUpdateCurrentUser();
   // Optimistic value; null = follow the server copy.
@@ -313,6 +318,14 @@ export default function PermissionsScreen() {
                         onValueChange={(v) => togglePref("newListingAlerts", v)}
                       />
                     </HStack>
+                    <Divider />
+                    <ProfileActionRow
+                      title="What I'm looking for"
+                      subtitle="Bedrooms, price and distance for new home alerts"
+                      onPress={() =>
+                        router.navigate("/(app)/settings/looking-for")
+                      }
+                    />
                     <Divider />
                   </>
                 ) : null}

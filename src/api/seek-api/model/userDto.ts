@@ -4,6 +4,7 @@
 import type { UserDtoRole } from './userDtoRole';
 import type { RegistrationDto } from './registrationDto';
 import type { NotificationPrefsDto } from './notificationPrefsDto';
+import type { SearchCriteriaDto } from './searchCriteriaDto';
 import type { UserDtoPayoutBank } from './userDtoPayoutBank';
 import type { UserDtoTeamOf } from './userDtoTeamOf';
 
@@ -29,6 +30,8 @@ export interface UserDto {
   companyName?: string;
   registrations?: RegistrationDto[];
   notificationPrefs?: NotificationPrefsDto;
+  /** Students: what they look for; decides new-home alerts. */
+  searchCriteria?: SearchCriteriaDto;
   /** Whether rent payouts are connected (landlords). */
   payoutsConnected?: boolean;
   /**

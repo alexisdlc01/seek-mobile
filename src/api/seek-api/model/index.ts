@@ -270,6 +270,8 @@ export * from './resolveLateDtoResolution';
 export * from './respondDeductionsDto';
 export * from './scheduleViewingDto';
 export * from './searchChatDto';
+export * from './searchCriteriaDto';
+export * from './searchCriteriaInputDto';
 export * from './searchChatListingDto';
 export * from './searchChatResponseDto';
 export * from './searchChatResponseDtoProvider';

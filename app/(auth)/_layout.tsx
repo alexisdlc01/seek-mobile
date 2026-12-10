@@ -24,7 +24,8 @@ export default function Base() {
     (state) => Boolean(state.data.userId),
   );
   const isSignupProfileCompletion =
-    segments.includes("signup") && segments.includes("profile-photo");
+    segments.includes("signup") &&
+    (segments.includes("profile-photo") || segments.includes("looking-for"));
   const isResetConfirmation = segments.includes("reset-password");
 
   if (!hasHydrated) {
