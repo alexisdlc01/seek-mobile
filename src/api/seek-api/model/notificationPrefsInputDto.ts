@@ -13,4 +13,5 @@ export interface NotificationPrefsInputDto {
   newQualifiedHousehold?: boolean;
   complianceDue?: boolean;
   weeklySummary?: boolean;
+  emailNotifications?: boolean;
 }

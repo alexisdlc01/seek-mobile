@@ -19,6 +19,14 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@/components/ui/modal";
+import { useToast } from "@/components/ui/toast";
+import { queryClient } from "@/app/_layout";
+import {
+  getAuthControllerCurrentUserQueryKey,
+  useAuthControllerCurrentUser,
+} from "@/src/api/seek-api/auth";
+import { useUsersControllerUpdateCurrentUser } from "@/src/api/seek-api/users";
+import { errorToast } from "@/src/utils/error-toast";
 
 type PermissionsState = {
   location: boolean;
@@ -55,6 +63,36 @@ export default function PermissionsScreen() {
   const [pendingPermission, setPendingPermission] =
     useState<PermissionKey | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const toast = useToast();
+  const { data: user } = useAuthControllerCurrentUser();
+  const { mutate: updateProfile } = useUsersControllerUpdateCurrentUser();
+  // Optimistic value; null = follow the server copy.
+  const [emailOverride, setEmailOverride] = useState<boolean | null>(null);
+  const emailNotifications =
+    emailOverride ?? user?.notificationPrefs?.emailNotifications ?? true;
+
+  const toggleEmailNotifications = (value: boolean) => {
+    setEmailOverride(value);
+    updateProfile(
+      { data: { notificationPrefs: { emailNotifications: value } } },
+      {
+        onSuccess(updatedUser) {
+          queryClient.setQueryData(
+            getAuthControllerCurrentUserQueryKey(),
+            updatedUser,
+          );
+          queryClient.invalidateQueries({
+            queryKey: getAuthControllerCurrentUserQueryKey(),
+          });
+          setEmailOverride(null);
+        },
+        onError(error) {
+          setEmailOverride(null);
+          errorToast({ toast, data: error.response?.data });
+        },
+      },
+    );
+  };
 
   const checkPermissions = useCallback(async () => {
     setLoading(true);
@@ -241,6 +279,27 @@ export default function PermissionsScreen() {
               />
             </HStack>
             <Divider />
+            {user && !user.teamOf ? (
+              <>
+                <HStack className="justify-between gap-3 p-2">
+                  <VStack className="flex-1 gap-1">
+                    <Text size="xl" bold>
+                      Email me every notification
+                    </Text>
+                    <Text className="text-neutral-600">
+                      Offers, messages, rent and account updates also arrive by
+                      email.
+                    </Text>
+                  </VStack>
+                  <Switch
+                    accessibilityLabel="Email me every notification"
+                    value={emailNotifications}
+                    onValueChange={toggleEmailNotifications}
+                  />
+                </HStack>
+                <Divider />
+              </>
+            ) : null}
           </VStack>
         )}
       </ProfileScreen>
