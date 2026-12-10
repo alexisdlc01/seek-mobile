@@ -29,6 +29,7 @@ import type {
   Listing,
 } from "@/src/api/seek-api/model";
 import { useUsersControllerDocumentTypes } from "@/src/api/seek-api/users";
+import { CLOSED_STAGES } from "@/src/utils/application-invite";
 import { errorToast } from "@/src/utils/error-toast";
 import {
   formatAddress,
@@ -131,7 +132,9 @@ export default function DetailsScreen() {
     id &&
       applications?.some(
         (application) =>
-          application.listing?._id === id && application.stage !== "NOT_SENT",
+          application.listing?._id === id &&
+          application.stage !== "NOT_SENT" &&
+          !CLOSED_STAGES.includes(application.stage),
       ),
   );
 
