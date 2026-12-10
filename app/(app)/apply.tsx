@@ -28,7 +28,7 @@ import {
 import { useListingsControllerGetById } from "@/src/api/seek-api/listings";
 import type { ApplicationDto, PassportDto, Step4ItemDto } from "@/src/api/seek-api/model";
 import { getUsersControllerListSharesQueryKey, useUsersControllerGetPassport } from "@/src/api/seek-api/users";
-import { CLOSED_STAGES, createApplicationInvite } from "@/src/utils/application-invite";
+import { CLOSED_STAGES, createApplicationInvite, reapplyFrom } from "@/src/utils/application-invite";
 import { formatDate, formatInstantDate, initialsOf } from "@/src/utils/seek-format";
 import { errorMessage, idOf } from "@/src/utils/tenancy-view";
 import { useQueryClient } from "@tanstack/react-query";
@@ -67,6 +67,12 @@ export default function ApplyScreen() {
   const application = existing ?? created;
   // Only the owner may send (the API answers 403 to joined housemates).
   const isOwner = !application || idOf(application.owner) === me?._id;
+  const reapplyDate = existing
+    ? null
+    : (mine.data ?? [])
+        .filter((item) => idOf(item.listing) === listingId)
+        .map(reapplyFrom)
+        .reduce<Date | null>((latest, date) => (date && (!latest || date > latest) ? date : latest), null);
   const alreadySent = application ? application.stage !== "NOT_SENT" : false;
 
   const conversationId = idOf(application?.conversation) ?? "";
@@ -186,6 +192,18 @@ export default function ApplyScreen() {
             void mine.refetch();
           }}
           title="Couldn't load your application"
+        />
+      </SeekScreen>
+    );
+  }
+  if (reapplyDate && !created) {
+    return (
+      <SeekScreen title="Apply" back>
+        <EmptyState
+          title="You can't apply yet"
+          body={`Your last application for this home wasn't successful. You can apply again from ${formatInstantDate(reapplyDate.toISOString())}.`}
+          actionLabel="Back to the home"
+          onAction={() => router.back()}
         />
       </SeekScreen>
     );

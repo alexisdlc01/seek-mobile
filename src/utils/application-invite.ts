@@ -31,6 +31,20 @@ export const OPEN_STAGES: readonly string[] = ["NOT_SENT", "SENT", "VIEWED"];
 /** Closed applications stay as history; the student may apply again. */
 export const CLOSED_STAGES: readonly string[] = ["REJECTED", "WITHDRAWN"];
 
+/** A landlord rejection blocks a new application for 6 calendar months; null when not blocked (WITHDRAWN and legacy rejections have no `rejectedAt`). */
+export function reapplyFrom(application: { stage: string }): Date | null {
+  const rejectedAt = (application as { rejectedAt?: string | null }).rejectedAt;
+  if (application.stage !== "REJECTED" || !rejectedAt) return null;
+  const from = new Date(rejectedAt);
+  if (Number.isNaN(from.getTime())) return null;
+  const day = from.getUTCDate();
+  from.setUTCDate(1);
+  from.setUTCMonth(from.getUTCMonth() + 6);
+  // Aug 31 + 6 months is Feb 28/29, not early March.
+  from.setUTCDate(Math.min(day, new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 0)).getUTCDate()));
+  return from.getTime() > Date.now() ? from : null;
+}
+
 /** Removes the current user from an application group. Hand-written, as above. */
 export async function leaveApplication(applicationId: string): Promise<void> {
   await AXIOS_INSTANCE.patch(`/application/${applicationId}/leave`);
