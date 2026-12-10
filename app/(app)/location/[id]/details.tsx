@@ -29,8 +29,9 @@ import type {
   Listing,
 } from "@/src/api/seek-api/model";
 import { useUsersControllerDocumentTypes } from "@/src/api/seek-api/users";
-import { CLOSED_STAGES } from "@/src/utils/application-invite";
+import { CLOSED_STAGES, reapplyFrom } from "@/src/utils/application-invite";
 import { errorToast } from "@/src/utils/error-toast";
+import { formatInstantDate } from "@/src/utils/seek-format";
 import {
   formatAddress,
   formatAmenity,
@@ -138,6 +139,11 @@ export default function DetailsScreen() {
       ),
   );
 
+  const reapplyDate = (applications ?? [])
+    .filter((application) => application.listing?._id === id)
+    .map(reapplyFrom)
+    .reduce<Date | null>((latest, date) => (date && (!latest || date > latest) ? date : latest), null);
+
   const photos = useMemo(
     () => data?.photos?.filter((photo) => Boolean(photo)) ?? [],
     [data?.photos],
@@ -241,7 +247,7 @@ export default function DetailsScreen() {
 
   function handleApply() {
     if (!requireApplyAuth()) return;
-    if (closed || !data || hasApplied || isCheckingDocuments) return;
+    if (closed || !data || hasApplied || reapplyDate || isCheckingDocuments) return;
 
     if (documentsError) {
       Alert.alert(
@@ -557,7 +563,7 @@ export default function DetailsScreen() {
             >
               <Button
                 className="h-14 flex-1 rounded-full bg-primary-500"
-                disabled={closed || hasApplied || isCheckingDocuments}
+                disabled={closed || hasApplied || Boolean(reapplyDate) || isCheckingDocuments}
                 onPress={handleApply}
               >
                 <ButtonText className="font-bold text-typography-0">
@@ -567,6 +573,8 @@ export default function DetailsScreen() {
                     ? "Sign Up to Apply"
                     : hasApplied
                     ? "Applied"
+                    : reapplyDate
+                    ? `Apply again from ${formatInstantDate(reapplyDate.toISOString())}`
                     : isCheckingDocuments
                       ? "Checking documents…"
                       : "Apply Now"}
