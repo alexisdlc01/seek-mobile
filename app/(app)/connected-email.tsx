@@ -59,7 +59,8 @@ export default function ConnectedEmailScreen() {
 }
 
 const REASONS: Record<string, string> = {
-  denied: "You didn't allow access to your mailbox.",
+  denied:
+    "Access was declined, so nothing was connected. University and work Outlook accounts need their IT team to approve Seek first, so use a personal Outlook or Gmail for now.",
   missing_code: "The sign-in didn't finish. Please try again.",
   invalid_state: "That sign-in session expired. Please try again.",
   unavailable: "This email provider isn't available right now.",
@@ -299,7 +300,9 @@ function ConnectedEmail() {
                           ? (connection.lastError ?? "Reconnect to keep syncing")
                           : describe(connection)
                         : provider.available || isComingSoon(provider.provider)
-                          ? undefined
+                          ? provider.provider === "OUTLOOK" && provider.available && !isComingSoon(provider.provider)
+                            ? "Personal Outlook accounts only for now (outlook.com, hotmail). University accounts aren't supported yet."
+                            : undefined
                           : provider.reason
                     }
                     right={
