@@ -1,11 +1,9 @@
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
-import { Alert, AppState, Linking } from "react-native";
+import { Alert, AppState, Linking, Pressable } from "react-native";
 import { VStack } from "@/components/ui/vstack/index";
-import {
-  ProfileActionRow,
-  ProfileScreen,
-} from "@/components/custom/profile-screen";
+import { ProfileScreen } from "@/components/custom/profile-screen";
+import { ChevronRightIcon } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import * as ImagePicker from "expo-image-picker";
@@ -319,13 +317,25 @@ export default function PermissionsScreen() {
                       />
                     </HStack>
                     <Divider />
-                    <ProfileActionRow
-                      title="What I'm looking for"
-                      subtitle="Bedrooms, price and distance for new home alerts"
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="What I'm looking for"
                       onPress={() =>
                         router.navigate("/(app)/settings/looking-for")
                       }
-                    />
+                    >
+                      <HStack className="items-center justify-between gap-3 p-2">
+                        <VStack className="flex-1 gap-1">
+                          <Text size="xl" bold>
+                            {"What I'm looking for"}
+                          </Text>
+                          <Text className="text-neutral-600">
+                            Bedrooms, price and distance for new home alerts
+                          </Text>
+                        </VStack>
+                        <ChevronRightIcon size={22} strokeWidth={2} />
+                      </HStack>
+                    </Pressable>
                     <Divider />
                   </>
                 ) : null}
