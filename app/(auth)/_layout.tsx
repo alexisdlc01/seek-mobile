@@ -23,9 +23,9 @@ export default function Base() {
   const hasPendingSignup = useSignupState(
     (state) => Boolean(state.data.userId),
   );
-  const isSignupProfileCompletion =
-    segments.includes("signup") &&
-    (segments.includes("profile-photo") || segments.includes("looking-for"));
+  // Whole signup segment: right after sign-up the route is still signup/index or
+  // signup/otp while router.replace to profile-photo is in flight.
+  const isSignupFlow = segments.includes("signup");
   const isResetConfirmation = segments.includes("reset-password");
 
   if (!hasHydrated) {
@@ -35,7 +35,7 @@ export default function Base() {
   if (
     isLoggedIn &&
     !isResetConfirmation &&
-    !(isSignupProfileCompletion && hasPendingSignup)
+    !(isSignupFlow && hasPendingSignup)
   ) {
     return <Redirect href={afterAuthHref(pendingHref)} />;
   }
