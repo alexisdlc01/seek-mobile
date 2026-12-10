@@ -18,6 +18,7 @@ const TENANCY_SCOPED = new Set<string>(["/(app)/deposit", "/(app)/contract", "/(
 export function routeForNotification(notification: Notification): Href | null {
   const target = notification.target;
   if (typeof target?.mobile === "string" && target.mobile.startsWith("/(app)/chat/") && typeof target.id === "string" && target.id) return { pathname: "/(app)/chat/[id]", params: { id: target.id } } as Href;
+  if (typeof target?.mobile === "string" && target.mobile.startsWith("/(app)/location/") && typeof target.id === "string" && target.id) return { pathname: "/(app)/location/[id]/details", params: { id: target.id } } as Href;
   if (typeof target?.mobile === "string" && MOBILE_ROUTES.has(target.mobile)) {
     // Deposit deductions concern the tenancy in target.id, which may not be the student's current one.
     // Same for contracts and the tenancy home (next year's tenancy); the screens fall back to the current one for an unknown id.

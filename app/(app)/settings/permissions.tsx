@@ -67,14 +67,28 @@ export default function PermissionsScreen() {
   const { data: user } = useAuthControllerCurrentUser();
   const { mutate: updateProfile } = useUsersControllerUpdateCurrentUser();
   // Optimistic value; null = follow the server copy.
-  const [emailOverride, setEmailOverride] = useState<boolean | null>(null);
+  // Optimistic values; absent key = follow the server copy.
+  const [prefOverride, setPrefOverride] = useState<
+    Partial<Record<"emailNotifications" | "newListingAlerts", boolean>>
+  >({});
   const emailNotifications =
-    emailOverride ?? user?.notificationPrefs?.emailNotifications ?? true;
+    prefOverride.emailNotifications ??
+    user?.notificationPrefs?.emailNotifications ??
+    true;
+  const newListingAlerts =
+    prefOverride.newListingAlerts ??
+    user?.notificationPrefs?.newListingAlerts ??
+    true;
 
-  const toggleEmailNotifications = (value: boolean) => {
-    setEmailOverride(value);
+  const togglePref = (
+    key: "emailNotifications" | "newListingAlerts",
+    value: boolean,
+  ) => {
+    const clear = () =>
+      setPrefOverride(({ [key]: _, ...rest }) => rest);
+    setPrefOverride((o) => ({ ...o, [key]: value }));
     updateProfile(
-      { data: { notificationPrefs: { emailNotifications: value } } },
+      { data: { notificationPrefs: { [key]: value } } },
       {
         onSuccess(updatedUser) {
           queryClient.setQueryData(
@@ -84,10 +98,10 @@ export default function PermissionsScreen() {
           queryClient.invalidateQueries({
             queryKey: getAuthControllerCurrentUserQueryKey(),
           });
-          setEmailOverride(null);
+          clear();
         },
         onError(error) {
-          setEmailOverride(null);
+          clear();
           errorToast({ toast, data: error.response?.data });
         },
       },
@@ -281,6 +295,27 @@ export default function PermissionsScreen() {
             <Divider />
             {user && !user.teamOf ? (
               <>
+                {user.role === "STUDENT" ? (
+                  <>
+                    <HStack className="justify-between gap-3 p-2">
+                      <VStack className="flex-1 gap-1">
+                        <Text size="xl" bold>
+                          New homes near my university
+                        </Text>
+                        <Text className="text-neutral-600">
+                          Get a notification as soon as a new home goes on the
+                          market.
+                        </Text>
+                      </VStack>
+                      <Switch
+                        accessibilityLabel="New homes near my university"
+                        value={newListingAlerts}
+                        onValueChange={(v) => togglePref("newListingAlerts", v)}
+                      />
+                    </HStack>
+                    <Divider />
+                  </>
+                ) : null}
                 <HStack className="justify-between gap-3 p-2">
                   <VStack className="flex-1 gap-1">
                     <Text size="xl" bold>
@@ -294,7 +329,7 @@ export default function PermissionsScreen() {
                   <Switch
                     accessibilityLabel="Email me every notification"
                     value={emailNotifications}
-                    onValueChange={toggleEmailNotifications}
+                    onValueChange={(v) => togglePref("emailNotifications", v)}
                   />
                 </HStack>
                 <Divider />
