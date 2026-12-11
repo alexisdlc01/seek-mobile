@@ -12,7 +12,7 @@ const MOBILE_ROUTES = new Set<string>([
   "/(app)/(tabs)/applied",
 ]);
 
-const TENANCY_SCOPED = new Set<string>(["/(app)/(tabs)/rent", "/(app)/deposit", "/(app)/contract", "/(app)/(tabs)/my-home"]);
+const TENANCY_SCOPED = new Set<string>(["/(app)/(tabs)/rent", "/(app)/deposit", "/(app)/contract", "/(app)/(tabs)/my-home", "/(app)/repairs"]);
 
 /** Where a notification leads in the app: its mobile path, then its web link. */
 export function routeForNotification(notification: Notification): Href | null {
