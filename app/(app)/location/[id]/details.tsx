@@ -29,7 +29,7 @@ import type {
   Listing,
 } from "@/src/api/seek-api/model";
 import { useUsersControllerDocumentTypes } from "@/src/api/seek-api/users";
-import { CLOSED_STAGES, reapplyFrom } from "@/src/utils/application-invite";
+import { isClosedApplication, reapplyFrom } from "@/src/utils/application-invite";
 import { errorToast } from "@/src/utils/error-toast";
 import { formatInstantDate } from "@/src/utils/seek-format";
 import {
@@ -135,7 +135,7 @@ export default function DetailsScreen() {
         (application) =>
           application.listing?._id === id &&
           application.stage !== "NOT_SENT" &&
-          !CLOSED_STAGES.includes(application.stage),
+          !isClosedApplication(application),
       ),
   );
 

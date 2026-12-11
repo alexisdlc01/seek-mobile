@@ -31,6 +31,10 @@ export const OPEN_STAGES: readonly string[] = ["NOT_SENT", "SENT", "VIEWED"];
 /** Closed applications stay as history; the student may apply again. */
 export const CLOSED_STAGES: readonly string[] = ["REJECTED", "WITHDRAWN"];
 
+/** Closed, or accepted but its tenancy has ended (`tenancyEnded` from GET /application/mine): a former tenant may apply again. */
+export const isClosedApplication = (application: { stage: string; tenancyEnded?: boolean }): boolean =>
+  CLOSED_STAGES.includes(application.stage) || application.tenancyEnded === true;
+
 /** A landlord rejection blocks a new application for 6 calendar months; null when not blocked (WITHDRAWN and legacy rejections have no `rejectedAt`). */
 export function reapplyFrom(application: { stage: string }): Date | null {
   const rejectedAt = (application as { rejectedAt?: string | null }).rejectedAt;
