@@ -161,7 +161,7 @@ export default function ChatDetails() {
           />
         </VStack>
         {isOwner && application?._id && (
-          <DeleteGroupModal open={open} setOpen={setOpen} applicationId={application?._id} />
+          <DeleteGroupModal open={open} setOpen={setOpen} applicationId={application?._id} offered={application?.stage === "OFFERED"} />
         )}
       </SafeAreaView>
     </Loader>
@@ -174,12 +174,14 @@ type DeleteGroupModalProps = {
   open: boolean;
   setOpen: (value: boolean) => void;
   applicationId: string;
+  offered?: boolean;
 }
 
 function DeleteGroupModal({
   open,
   setOpen,
-  applicationId: groupId
+  applicationId: groupId,
+  offered
 }: DeleteGroupModalProps) {
   const { mutate } = useApplicationControllerDeleteApplication({
     mutation: {
@@ -202,7 +204,7 @@ function DeleteGroupModal({
       onSuccess() {
         toast.show({
           placement: "top",
-          render: (props) => <SuccessToast {...props} message="Deleted application." />
+          render: (props) => <SuccessToast {...props} message={offered ? "You turned the offer down" : "Deleted application."} />
         });
         router.replace("/(app)/(tabs)/messages");
       }
@@ -222,7 +224,7 @@ function DeleteGroupModal({
       <ModalContent className="gap-2 w-[80%] rounded-xl">
         <ModalHeader>
           <Text size="xl" bold>
-            Confirm Application Deletion
+            {offered ? "Turn down the offer?" : "Confirm Application Deletion"}
           </Text>
           <ModalCloseButton hitSlop={4} onPress={() => setOpen(false)}>
             <Icon
@@ -234,12 +236,14 @@ function DeleteGroupModal({
         </ModalHeader>
         <ModalBody>
           <Text className="text-center">
-            Are you sure you want to delete this application?
+            {offered
+              ? "The offer is withdrawn for your whole household. This can't be undone."
+              : "Are you sure you want to delete this application?"}
           </Text>
         </ModalBody>
         <ModalFooter className="justify-center">
           <Button action="negative" size="lg" onPress={() => handleDelete()}>
-            <ButtonText className="text-white">Delete Application</ButtonText>
+            <ButtonText className="text-white">{offered ? "Turn down" : "Delete Application"}</ButtonText>
           </Button>
         </ModalFooter>
       </ModalContent>
