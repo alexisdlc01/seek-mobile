@@ -253,3 +253,26 @@ export const useBillsControllerMarkPaid = <TError = ErrorType<ErrorDto>,
       return useMutation(mutationOptions, queryClient);
     }
     
+/**
+ * @summary Undo your paid share. The bill goes back to DUE. Whoever fronted the bill can't undo theirs.
+ */
+export const billsControllerMarkUnpaid = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,) => {
+      return customInstance<BillViewDto>(
+      {url: `/bills/${id}/unpaid`, method: 'PATCH'
+    },
+      options);
+    }
+
+/**
+ * @summary Remove a wrong bill. A tenant removes one they added, or one filed from email, while no housemate has paid towards it.
+ */
+export const billsControllerRemove = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,) => {
+      return customInstance<void>(
+      {url: `/bills/${id}`, method: 'DELETE'
+    },
+      options);
+    }
