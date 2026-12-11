@@ -111,7 +111,7 @@ function DepositContent({ tenancy }: { tenancy: TenancyView }) {
     },
     { label: "Household total", value: `${formatPence(tenancy.depositAmount * households)} joint` },
     { label: "Monthly rent (your share)", value: formatPence(tenancy.monthlyRent) },
-    { label: `Legal maximum (${check.label})`, value: formatPence(check.cap) },
+    ...(check.cap != null ? [{ label: `Legal maximum (${check.label})`, value: formatPence(check.cap) }] : []),
   ];
 
   return (
@@ -177,7 +177,7 @@ function DepositContent({ tenancy }: { tenancy: TenancyView }) {
         </Card>
       ) : null}
 
-      {hasDeposit && !check.overCap ? (
+      {hasDeposit && !check.overCap && check.cap != null ? (
         <Text style={[styles.body, { color: colors.mutedText }]}>
           Within the {check.label} legal limit ({check.weeks.toFixed(1)} weeks of rent).
         </Text>
