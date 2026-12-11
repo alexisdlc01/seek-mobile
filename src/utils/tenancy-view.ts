@@ -90,20 +90,24 @@ export function errorMessage(error: unknown, fallback = "Something went wrong. P
   return fallback;
 }
 
-/** England/Wales: five weeks' rent (Tenant Fees Act 2019). Scotland: two months' rent (Rent (Scotland) Act 1984). Northern Ireland: one month's rent. */
+/** England: five weeks' rent, six when the home's rent is £50,000 a year or more (Tenant Fees Act 2019). Wales: no cap (cap and label are null). Scotland: two months' rent. Northern Ireland: one month's rent. */
 export function depositCapCheck(
-  tenancy: Pick<TenancyView, "monthlyRent" | "depositAmount">,
+  tenancy: Pick<TenancyView, "monthlyRent" | "depositAmount" | "tenants" | "pendingTenants">,
   nation?: ListingView["nation"],
 ) {
   const weeklyRent = (tenancy.monthlyRent * 12) / 52;
-  const scotland = nation === "SCOTLAND";
-  const monthsCap = scotland ? 2 : nation === "NORTHERN_IRELAND" ? 1 : 0;
-  const cap = monthsCap ? tenancy.monthlyRent * monthsCap : Math.floor(weeklyRent * 5);
+  const weeks = weeklyRent > 0 ? tenancy.depositAmount / weeklyRent : 0;
+  if (nation === "WALES") return { cap: null, weeks, overCap: false, label: null };
+  const monthsCap = nation === "SCOTLAND" ? 2 : nation === "NORTHERN_IRELAND" ? 1 : 0;
+  // monthlyRent is one tenant's share; the £50,000 threshold applies to the whole home.
+  const home = tenancy.monthlyRent * Math.max(1, (tenancy.tenants?.length ?? 0) + (tenancy.pendingTenants?.length ?? 0));
+  const capWeeks = home * 12 >= 5_000_000 ? 6 : 5;
+  const cap = monthsCap ? tenancy.monthlyRent * monthsCap : Math.floor(weeklyRent * capWeeks);
   return {
     cap,
-    weeks: weeklyRent > 0 ? tenancy.depositAmount / weeklyRent : 0,
+    weeks,
     overCap: tenancy.depositAmount > cap,
-    label: monthsCap ? `${monthsCap} month${monthsCap > 1 ? "s" : ""}` : "5 weeks",
+    label: monthsCap ? `${monthsCap} month${monthsCap > 1 ? "s" : ""}` : capWeeks === 6 ? "6 weeks" : "5 weeks",
   };
 }
 
