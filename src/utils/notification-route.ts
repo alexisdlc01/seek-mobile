@@ -12,7 +12,7 @@ const MOBILE_ROUTES = new Set<string>([
   "/(app)/(tabs)/applied",
 ]);
 
-const TENANCY_SCOPED = new Set<string>(["/(app)/deposit", "/(app)/contract", "/(app)/(tabs)/my-home"]);
+const TENANCY_SCOPED = new Set<string>(["/(app)/(tabs)/rent", "/(app)/deposit", "/(app)/contract", "/(app)/(tabs)/my-home"]);
 
 /** Where a notification leads in the app: its mobile path, then its web link. */
 export function routeForNotification(notification: Notification): Href | null {
@@ -22,6 +22,7 @@ export function routeForNotification(notification: Notification): Href | null {
   if (typeof target?.mobile === "string" && MOBILE_ROUTES.has(target.mobile)) {
     // Deposit deductions concern the tenancy in target.id, which may not be the student's current one.
     // Same for contracts and the tenancy home (next year's tenancy); the screens fall back to the current one for an unknown id.
+    // Rent: a late line of an ended tenancy opens on that tenancy, not the current one.
     if (TENANCY_SCOPED.has(target.mobile) && typeof target.id === "string" && target.id) return { pathname: target.mobile, params: { tenancy: target.id } } as Href;
     return target.mobile as Href;
   }
