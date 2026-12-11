@@ -59,6 +59,8 @@ export interface StudentPaymentDto {
   refundedAmount: number;
   /** @nullable */
   refundedAt: string | null;
+  /** The Stripe refund failed; the deposit is still owed back. */
+  refundFailed?: boolean;
   /**
    * Stripe refund id, or the simulated refund reference.
    * @nullable
