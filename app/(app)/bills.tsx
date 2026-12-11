@@ -7,15 +7,17 @@ import { invalidateHomeQueries, useActiveTenancy } from "@/hooks/use-active-tena
 import { useSeekTheme } from "@/hooks/use-seek-theme";
 import { useAuthControllerCurrentUser } from "@/src/api/seek-api/auth";
 import {
+  billsControllerMarkPaid,
+  billsControllerMarkUnpaid,
+  billsControllerRemove,
   getBillsControllerForTenancyQueryKey,
   useBillsControllerCreate,
   useBillsControllerForTenancy,
-  useBillsControllerMarkPaid,
 } from "@/src/api/seek-api/bills";
 import type { BillViewDto, CreateBillDtoCategory } from "@/src/api/seek-api/model";
 import { formatDay, formatInstantDay, formatPence, parsePoundsToPence, pluralise } from "@/src/utils/seek-format";
 import { errorMessage, tenancyTitle, type TenancyView } from "@/src/utils/tenancy-view";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import {
@@ -28,7 +30,7 @@ import {
   WifiIcon,
 } from "lucide-react-native";
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const CATEGORY_LABEL: Record<string, string> = {
   ENERGY: "Energy",
@@ -112,16 +114,47 @@ function BillsContent({ tenancy }: { tenancy: TenancyView }) {
   const [filing, setFiling] = useState<"councilTax" | "insurance" | null>(null);
   const router = useRouter();
   const { data: me } = useAuthControllerCurrentUser();
-  const markPaid = useBillsControllerMarkPaid({
-    mutation: {
-      onSuccess: () => {
-        setMessage({ tone: "success", text: "Your share is marked as paid." });
-        invalidateHomeQueries(queryClient);
-      },
-      onError: (error) => setMessage({ tone: "danger", text: errorMessage(error) }),
-      onSettled: () => setPayingId(null),
+  const billAction = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: keyof typeof BILL_DONE }): Promise<unknown> =>
+      action === "paid" ? billsControllerMarkPaid(id) : action === "unpaid" ? billsControllerMarkUnpaid(id) : billsControllerRemove(id),
+    onSuccess: (_, { action }) => {
+      setMessage({ tone: "success", text: BILL_DONE[action] });
+      invalidateHomeQueries(queryClient);
     },
+    onError: (error) => setMessage({ tone: "danger", text: errorMessage(error) }),
+    onSettled: () => setPayingId(null),
   });
+  const runBill = (id: string, action: keyof typeof BILL_DONE) => {
+    setMessage(null);
+    setPayingId(id);
+    billAction.mutate({ id, action });
+  };
+  const confirmBill = (title: string, text: string, verb: string, run: () => void) =>
+    Alert.alert(title, text, [
+      { text: "Cancel", style: "cancel" },
+      { text: verb, style: verb === "Remove" ? "destructive" : "default", onPress: run },
+    ]);
+  // Undo and Remove show only when the API says they are allowed (canUndo, canRemove).
+  const withActions = (bill: BillViewDto, main: React.ReactNode) => (
+    <View style={styles.actions}>
+      {main}
+      {bill.canUndo ? (
+        <SeekButton label="Undo" variant="light" compact onPress={billAction.isPending ? undefined : () => runBill(bill._id, "unpaid")} />
+      ) : null}
+      {bill.canRemove ? (
+        <SeekButton
+          label="Remove"
+          variant="light"
+          compact
+          onPress={
+            billAction.isPending
+              ? undefined
+              : () => confirmBill("Remove this bill?", `${formatPence(bill.amount)} is removed for the whole household.`, "Remove", () => runBill(bill._id, "remove"))
+          }
+        />
+      ) : null}
+    </View>
+  );
 
   const shell = { title: "Bills", subtitle: tenancyTitle(tenancy), back: true, fallbackHref: "/(app)/(tabs)/my-home" } as const;
 
@@ -349,7 +382,7 @@ function BillsContent({ tenancy }: { tenancy: TenancyView }) {
                 {index > 0 ? <Divider /> : null}
                 {billRow(
                   bill,
-                  bill.myPaid ? (
+                  withActions(bill, bill.myPaid ? (
                     <Badge label="You paid" tone="success" />
                   ) : bill.myShare === 0 ? (
                     <Badge label="Not in this split" />
@@ -365,16 +398,18 @@ function BillsContent({ tenancy }: { tenancy: TenancyView }) {
                     variant="tint"
                     compact
                     onPress={
-                      markPaid.isPending
+                      billAction.isPending
                         ? undefined
-                        : () => {
-                            setMessage(null);
-                            setPayingId(bill._id);
-                            markPaid.mutate({ id: bill._id });
-                          }
+                        : () =>
+                            confirmBill(
+                              "Mark your share paid?",
+                              `Only do this once your ${formatPence(bill.myShare)} has been sent.`,
+                              "Mark paid",
+                              () => runBill(bill._id, "paid"),
+                            )
                     }
                   />
-                  ),
+                  )),
                 )}
               </View>
             ))}
@@ -392,7 +427,7 @@ function BillsContent({ tenancy }: { tenancy: TenancyView }) {
             {paid.map((bill, index) => (
               <View key={bill._id}>
                 {index > 0 ? <Divider /> : null}
-                {billRow(bill, <Badge label="Paid" tone="success" />)}
+                {billRow(bill, withActions(bill, <Badge label="Paid" tone="success" />))}
               </View>
             ))}
           </Card>
@@ -535,7 +570,10 @@ function AddExpense({ tenancy, onDone }: { tenancy: TenancyView; onDone: (text: 
   );
 }
 
+const BILL_DONE = { paid: "Your share is marked as paid.", unpaid: "Your share is back to unpaid.", remove: "Bill removed." };
+
 const styles = StyleSheet.create({
+  actions: { alignItems: "flex-end", gap: 6 },
   section: { gap: 8 },
   list: { padding: 0, gap: 0, overflow: "hidden" },
   included: { flexDirection: "row", justifyContent: "space-around", flexWrap: "wrap", gap: 12 },

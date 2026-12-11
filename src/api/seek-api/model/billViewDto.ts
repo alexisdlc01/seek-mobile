@@ -55,6 +55,10 @@ export interface BillViewDto {
   myShare: number;
   /** The signed-in tenant's share is paid (or the bill is settled). */
   myPaid: boolean;
+  /** The signed-in tenant may remove this bill (DELETE /bills/:id). */
+  canRemove: boolean;
+  /** The signed-in tenant may undo their paid share (PATCH /bills/:id/unpaid). */
+  canUndo: boolean;
   /**
    * Energy fair-use allowance for this bill, when the tenancy has one.
    * @nullable
