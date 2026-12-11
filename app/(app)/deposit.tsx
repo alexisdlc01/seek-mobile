@@ -86,7 +86,7 @@ function DepositContent({ tenancy }: { tenancy: TenancyView }) {
   const certificate = (tenancy.documents ?? []).find((doc) => doc.type === "DEPOSIT_CERTIFICATE");
   const [certMessage, setCertMessage] = useState<string | null>(null);
   const openCertificate = async () => {
-    if (!certificate) return router.push("/(app)/documents");
+    if (!certificate) return router.push({ pathname: "/(app)/documents", params: { tenancy: tenancy._id } });
     setCertMessage(null);
     try {
       await openStoredFile(certificate);

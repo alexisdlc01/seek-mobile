@@ -20,7 +20,7 @@ export default function PrivacyPolicyScreen() {
       <VStack space="lg" className="pb-8">
         <VStack space="xs">
           <Heading className="text-3xl font-bold text-slate-900">Privacy Policy</Heading>
-          <Text className="text-slate-500 italic">Last updated: 3 December 2026</Text>
+          <Text className="text-slate-500 italic">Last updated: 11 December 2026</Text>
           <Text className="text-slate-700 font-medium">Seek IT Ltd (company number SC846673), incorporated in Scotland, United Kingdom</Text>
         </VStack>
 
@@ -72,7 +72,9 @@ export default function PrivacyPolicyScreen() {
           <VStack space="xs" className="ml-2">
             <Bullet>Stripe for card payments, deposits and landlord payouts. Stripe may act independently for identity checks and fraud prevention.</Bullet>
             <Bullet>Google Gmail API, Microsoft and relevant IMAP mailbox providers for mailbox connections.</Bullet>
-            <Bullet>Google Firebase for app notifications and, where enabled, analytics and crash reporting.</Bullet>
+            <Bullet>Google Firebase for app notifications on Android and, where enabled, analytics and crash reporting.</Bullet>
+            <Bullet>Expo (push notification service), which passes app notifications to Google Firebase on Android and Apple Push Notification service on iOS. Expo receives the notification title and text, and your device token.</Bullet>
+            <Bullet>Google Maps Platform (Geocoding API) to place a listing on the map. It receives the listing address entered by the landlord.</Bullet>
             <Bullet>Google (Gemini API) and Anthropic (Claude API) to provide AI features such as home search, advice and suggested replies. They process the text needed for each request and do not use it to train their general models.</Bullet>
             <Bullet>Render for application hosting, AWS S3 for private file storage, and our email provider for service emails.</Bullet>
             <Bullet>Students, household members, landlords or agents where sharing is necessary for an application or tenancy.</Bullet>
