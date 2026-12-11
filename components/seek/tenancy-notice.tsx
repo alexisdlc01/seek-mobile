@@ -58,6 +58,9 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
 
   const accepted = (view.endAcceptedBy ?? []).map(a => idOf(a.tenant));
   const busy = give.isPending || decline.isPending;
+  // The backend refuses notice before move-in (Scotland: also accepting a proposed end).
+  const notStarted = !!tenancy.startDate && londonYmd(new Date().toISOString()) < londonYmd(tenancy.startDate);
+  const NOT_STARTED = "You can give notice once your tenancy has started.";
   // The landlord's proposed end: it only ends the tenancy once every tenant accepts (notice for exactly that date).
   const proposal =
     view.endProposedDate && !view.endAgreedAt ? (
@@ -73,7 +76,11 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
           <Text style={[styles.help, { color: colors.mutedText }]}>You accepted. Waiting for your housemates.</Text>
         ) : (
           <View style={styles.row}>
-            <SeekButton label="Accept" disabled={busy} onPress={() => give.mutate(londonYmd(view.endProposedDate as string))} />
+            {notStarted && tenancy.listing?.nation === "SCOTLAND" ? (
+              <Text style={[styles.help, { color: colors.mutedText }]}>{NOT_STARTED}</Text>
+            ) : (
+              <SeekButton label="Accept" disabled={busy} onPress={() => give.mutate(londonYmd(view.endProposedDate as string))} />
+            )}
             <SeekButton label="Decline" variant="secondary" disabled={busy} onPress={() => decline.mutate()} />
           </View>
         )}
@@ -113,6 +120,8 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
         />
       </>
     );
+  } else if (notStarted) {
+    body = <Text style={[styles.help, { color: colors.mutedText }]}>{NOT_STARTED}</Text>;
   } else if (!open) {
     body = <SeekButton label="Give notice" variant="secondary" onPress={() => setOpen(true)} />;
   } else {

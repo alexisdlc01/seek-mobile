@@ -153,4 +153,7 @@ export const SCHEME_NAMES: Record<string, string> = {
   SAFEDEPOSITS_SCOTLAND: "SafeDeposits Scotland",
   LPS_SCOTLAND: "Letting Protection Service Scotland",
   MYDEPOSITS_SCOTLAND: "mydeposits Scotland",
+  TDS_NORTHERN_IRELAND: "TDS Northern Ireland",
+  MYDEPOSITS_NORTHERN_IRELAND: "mydeposits Northern Ireland",
+  LPS_NORTHERN_IRELAND: "Letting Protection Service Northern Ireland",
 };
