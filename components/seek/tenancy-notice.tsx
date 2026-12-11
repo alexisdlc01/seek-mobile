@@ -58,7 +58,7 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
 
   const accepted = (view.endAcceptedBy ?? []).map(a => idOf(a.tenant));
   const busy = give.isPending || decline.isPending;
-  // The backend refuses notice before move-in (Scotland: also accepting a proposed end).
+  // Scotland only: the backend refuses notice and accepting a proposed end before move-in. England/Wales may give notice early.
   const notStarted = !!tenancy.startDate && londonYmd(new Date().toISOString()) < londonYmd(tenancy.startDate);
   const NOT_STARTED = "You can give notice once your tenancy has started.";
   // The landlord's proposed end: it only ends the tenancy once every tenant accepts (notice for exactly that date).
@@ -120,7 +120,7 @@ export function TenancyNotice({ tenancy }: { tenancy: TenancyView }) {
         />
       </>
     );
-  } else if (notStarted) {
+  } else if (notStarted && tenancy.listing?.nation === "SCOTLAND") {
     body = <Text style={[styles.help, { color: colors.mutedText }]}>{NOT_STARTED}</Text>;
   } else if (!open) {
     body = <SeekButton label="Give notice" variant="secondary" onPress={() => setOpen(true)} />;
