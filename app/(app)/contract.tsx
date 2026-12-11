@@ -100,7 +100,7 @@ function ContractContent({ tenancy }: { tenancy: TenancyView }) {
           title="Nothing to sign yet"
           body="When your landlord sends your tenancy agreement, it shows up here and in your Inbox. Your other tenancy documents are in Documents."
           actionLabel="Open documents"
-          onAction={() => router.push("/(app)/documents")}
+          onAction={() => router.push({ pathname: "/(app)/documents", params: { tenancy: tenancy._id } })}
         />
       ) : (
         visible.map((contract) => (

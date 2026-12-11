@@ -80,7 +80,7 @@ function Applied() {
           application={application}
           shares={(shares.data ?? []).filter((share) => share.active)}
           holdingDeposit={(payments.data ?? []).find(
-            (payment) => payment.kind === "HOLDING_DEPOSIT" && idOf(payment.application) === application._id && !payment.refundDue && !payment.refundedAt,
+            (payment) => payment.kind === "HOLDING_DEPOSIT" && idOf(payment.application) === application._id && !payment.refundDue && !payment.refundFailed && !payment.refundedAt,
           )}
         />
       ))}

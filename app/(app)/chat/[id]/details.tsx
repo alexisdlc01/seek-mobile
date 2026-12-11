@@ -112,7 +112,7 @@ export default function ChatDetails() {
             )}
           </Box>
 
-          {isOwner && application?.stage !== "REJECTED" && application?.stage !== "WITHDRAWN" ? (
+          {isOwner && !["REJECTED", "WITHDRAWN", "ACCEPTED", "SIGNED"].includes(application?.stage ?? "") && !application?.tenancyEnded ? (
           <Box className="flex-row">
             <Button
               variant="link"

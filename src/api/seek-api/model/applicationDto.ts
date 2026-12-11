@@ -18,6 +18,8 @@ export interface ApplicationDto {
   createdAt: string;
   owner: string;
   stage: ApplicationDtoStage;
+  /** Accepted application whose tenancy has ended (GET /application/mine). */
+  tenancyEnded?: boolean;
   /** @nullable */
   sentAt?: string | null;
   /** @nullable */
