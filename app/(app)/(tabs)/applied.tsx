@@ -18,6 +18,7 @@ import { useUsersControllerListShares } from "@/src/api/seek-api/users";
 import { payWithCheckout } from "@/src/utils/checkout";
 import { formatInstantDate, formatInstantDay, formatPence } from "@/src/utils/seek-format";
 import { errorMessage, idOf } from "@/src/utils/tenancy-view";
+import { isClosedApplication } from "@/src/utils/application-invite";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
@@ -88,6 +89,9 @@ function Applied() {
 }
 
 function stageBadge(application: ApplicationDto) {
+  // An accepted application whose tenancy has ended is history, like a rejection.
+  if (isClosedApplication(application) && application.stage !== "REJECTED" && application.stage !== "WITHDRAWN")
+    return { label: "Tenancy ended", tone: "neutral" as const };
   switch (application.stage) {
     case "NOT_SENT":
       return { label: "Draft", tone: "neutral" as const };

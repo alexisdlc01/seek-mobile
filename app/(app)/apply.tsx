@@ -28,7 +28,7 @@ import {
 import { useListingsControllerGetById } from "@/src/api/seek-api/listings";
 import type { ApplicationDto, PassportDto, Step4ItemDto } from "@/src/api/seek-api/model";
 import { getUsersControllerListSharesQueryKey, useUsersControllerGetPassport } from "@/src/api/seek-api/users";
-import { CLOSED_STAGES, createApplicationInvite, reapplyFrom } from "@/src/utils/application-invite";
+import { createApplicationInvite, isClosedApplication, reapplyFrom } from "@/src/utils/application-invite";
 import { formatDate, formatInstantDate, initialsOf } from "@/src/utils/seek-format";
 import { errorMessage, idOf } from "@/src/utils/tenancy-view";
 import { useQueryClient } from "@tanstack/react-query";
@@ -61,7 +61,7 @@ export default function ApplyScreen() {
   // opening this screen never leaves anything behind.
   const [created, setCreated] = useState<ApplicationDto | undefined>();
   const existing = mine.data?.find(
-    (application) => idOf(application.listing) === listingId && !CLOSED_STAGES.includes(application.stage),
+    (application) => idOf(application.listing) === listingId && !isClosedApplication(application),
   );
   // The refetched row carries members and criteria; the create response does not.
   const application = existing ?? created;
