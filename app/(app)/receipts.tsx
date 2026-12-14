@@ -8,7 +8,7 @@ import { ReceiptIcon } from "lucide-react-native";
 import React from "react";
 import { View } from "react-native";
 
-export const KIND_LABEL: Record<string, string> = { RENT: "Rent", HOLDING_DEPOSIT: "Holding deposit" };
+export const KIND_LABEL: Record<string, string> = { RENT: "Rent", HOLDING_DEPOSIT: "Holding deposit", DEPOSIT: "Deposit" };
 
 export default function ReceiptsScreen() {
   return (

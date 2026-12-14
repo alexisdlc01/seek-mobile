@@ -443,16 +443,28 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
             plan.upcoming.map((item, index) => {
               const flagged = !!item.lateFlaggedAt && !item.lateResolvedAt;
               const disputeStatus = item.dispute?.status;
-              const canProve = (flagged || item.status === "LATE") && disputeStatus !== "OPEN";
+              const deposit = (item.kind as string) === "DEPOSIT";
+              const canProve = !deposit && (flagged || item.status === "LATE") && disputeStatus !== "OPEN";
+              const depositByCard = (plan as { depositByCard?: boolean }).depositByCard !== false;
               return (
               <View key={item._id}>
                 {index > 0 ? <Divider /> : null}
                 <View style={styles.scheduleRow}>
                   <View style={styles.flex}>
-                    <Text style={[styles.planTitle, { color: colors.text }]}>{formatDay(item.dueDate)}</Text>
-                    <Text selectable style={[styles.planUnit, { color: colors.mutedText }]}>
-                      Ref {item.reference}
+                    <Text style={[styles.planTitle, { color: colors.text }]}>
+                      {deposit ? "Deposit · " : ""}
+                      {formatDay(item.dueDate)}
                     </Text>
+                    {deposit && !depositByCard ? (
+                      <Text style={[styles.planUnit, { color: colors.mutedText }]}>
+                        Pay by bank transfer. Your landlord confirms it.
+                      </Text>
+                    ) : null}
+                    {item.reference ? (
+                      <Text selectable style={[styles.planUnit, { color: colors.mutedText }]}>
+                        Ref {item.reference}
+                      </Text>
+                    ) : null}
                     {item.holdingDepositCredit ? (
                       <Text style={[styles.planUnit, { color: colors.mutedText }]}>
                         Holding deposit {formatPence(item.holdingDepositCredit)} applied to first rent
@@ -465,7 +477,7 @@ function RentPlanContent({ tenancyId, title }: { tenancyId: string; title: strin
                     ) : null}
                   </View>
                   <Text style={[styles.planPrice, { color: colors.text }]}>{formatPence(item.amount)}</Text>
-                  {next?._id === item._id && !flagged ? (
+                  {(deposit ? depositByCard && item.status !== "PAID" : next?._id === item._id) && !flagged ? (
                     <SeekButton
                       label={paying ? "Paying…" : "Pay now"}
                       compact

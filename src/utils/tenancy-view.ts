@@ -64,7 +64,8 @@ export function isOpenPayment(payment: StudentPaymentDto): boolean {
 /** The next instalment to pay: overdue first, otherwise the soonest due. */
 export function nextPayment(payments: StudentPaymentDto[]): StudentPaymentDto | undefined {
   return payments
-    .filter(isOpenPayment)
+    // The tenancy deposit is paid from its own row, never shown as "next rent".
+    .filter((payment) => isOpenPayment(payment) && (payment.kind as string) !== "DEPOSIT")
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
 }
 
